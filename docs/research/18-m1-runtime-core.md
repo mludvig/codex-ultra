@@ -65,12 +65,13 @@ Binaries as in report 17: 0.167.1 (`~/.local/bin/codex`), and 0.167.2 and 0.168.
      - missing profile: `stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled` (6.6 s);
      - invalid keys: `unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: …` (about 14 s);
      - invalid session token: the same text without the full stop after `invalid`.
+     - expired SSO token (the user's real `consegna` profile, found expired; `experiments/m2-plugin/probe_sso_expired.py`): `stream disconnected before completion: failed to load AWS credentials: an error occurred while loading credentials` (about 26 s).
    - Codex retried each Bedrock failure 5 times (`Reconnecting... 1/5`) before `turn.failed`; the mock 401 had `willRetry: false`.
-   - `AUTH_RE` matches all four final strings and none of five ordinary failures (unit test). That a Bedrock child's `errored` status carries the same text as the turn error is [inferred] from the mock case.
+   - `AUTH_RE` matches all five final strings and none of five ordinary failures (unit test). That a Bedrock child's `errored` status carries the same text as the turn error is [inferred] from the mock case.
 
 ## Not covered here (owed elsewhere)
 
 - Real-model behaviour of a child after a CONTINUE follow-up: the mock re-runs the cell; a model sees its interrupted history. PLAN §8 live tests.
 - A real host suspend: the heartbeat clock is unit-tested with a faked `Date.now()` jump only. M6.
 - TUI Esc and daemon SIGKILL: M6.
-- Expired SSO or session credentials on Bedrock (finding 8 covers missing and invalid keys only).
+- Expired STS session credentials on Bedrock (finding 8 covers missing and invalid keys and an expired SSO token).

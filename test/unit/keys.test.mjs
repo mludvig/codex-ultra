@@ -103,6 +103,7 @@ test('ADR 0010: AUTH_RE matches the auth errors Codex reported live and not ordi
   for (const s of [ // final turn errors observed on 0.167.1, 0.167.2 and 0.168.0
     'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:45791/v1/responses',
     'stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled',
+    'stream disconnected before completion: failed to load AWS credentials: an error occurred while loading credentials', // expired SSO
     'unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 5f29c076-f90d-4d96-96d4-820f42375df2',
     'unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 4c8aed7e-437e-4943-833a-ba4bd98e29ea',
   ]) assert.match(s, X.AUTH_RE);
