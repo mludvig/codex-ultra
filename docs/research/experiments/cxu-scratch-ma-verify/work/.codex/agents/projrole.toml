@@ -1,0 +1,3 @@
+name = "projrole"
+description = "Project-scoped role for discovery experiment."
+developer_instructions = "You are the PROJROLE role. Always begin your final answer with the token PROJ-ACK."

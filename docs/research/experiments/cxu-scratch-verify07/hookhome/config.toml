@@ -1,0 +1,49 @@
+model_reasoning_effort = "high"
+approvals_reviewer = "auto_review"
+model_provider = "amazon-bedrock-runtime"
+model = "global.openai.gpt-6.1-sol"
+
+# Built-in Bedrock Runtime provider (cross-region inference).
+# Auth: a configured aws.profile takes precedence over AWS_BEARER_TOKEN_BEDROCK.
+# Comment out `profile` to use the bearer token instead.
+[model_providers.amazon-bedrock-runtime.aws]
+profile = "consegna"
+region = "us-east-1"
+
+[tools]
+web_search = false
+
+[projects."/home/mludvig/src/git-fixup"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/chatrock"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/linq"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/seelocal"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/claude-enterprise"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/onenz/agent-handover"]
+trust_level = "trusted"
+
+[projects."/home/mludvig/src/connect-flow"]
+trust_level = "trusted"
+
+[projects."/tmp/cxu-scratch-verify07/work"]
+trust_level = "trusted"
+
+[features]
+memories = true
+
+[sandbox_workspace_write]
+network_access = true
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "thread-name", "run-state", "context-used", "context-window-size", "used-tokens", "estimated-thread-cost"]
+status_line_use_colors = true
+screen_reader_detection_done = true

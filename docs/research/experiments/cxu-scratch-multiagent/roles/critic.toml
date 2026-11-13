@@ -1,0 +1,2 @@
+developer_instructions = "You are the CRITIC role. Always begin your final answer with the token ROLE-CRITIC-ACK."
+model_reasoning_effort = "medium"
