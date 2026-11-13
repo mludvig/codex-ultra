@@ -31,6 +31,12 @@ completeness critic; Codex 0.167.1, 0.167.2 and spot checks on 0.168.0):
 | 15 | [durability-and-0168](15-durability-and-0168.md) | Design round: daemon drain/SIGKILL, adopt-on-re-entry (0 duplicates), 0.168.0 re-checks |
 | 16 | [hook-channel-mode-behaviour](16-hook-channel-mode-behaviour.md) | Design round: compaction re-injection, steer re-block, over-trigger 39% to 3% with mode text v2 |
 
+Implementation round (2026-11-14; Codex 0.167.1, 0.167.2 and 0.168.0):
+
+| # | Report | Topic |
+|---|---|---|
+| 17 | [m0-surface-check](17-m0-surface-check.md) | M0: 19-check contract probe on a mock model (all pass n=5), scratch harness, app-server driver; provider-catalog finding |
+
 `experiments/` holds the scripts the agents wrote (hooks, MCP probes, code-mode
 runtime prototypes, runners). Bulky traces and scratch homes are not kept; they
 lived under `/tmp/cxu-scratch-*`. Report citations to `/tmp/...` artifacts refer to those.

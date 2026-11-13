@@ -1,0 +1,257 @@
+[
+ {
+  "binary": "/home/mludvig/.local/bin/codex",
+  "version": "codex-cli 0.167.1",
+  "checks": {
+   "code_mode_exec_tool": {
+    "pass": true,
+    "detail": "exec custom tool with the 1800000 ms default yield"
+   },
+   "collaboration_namespace": {
+    "pass": true,
+    "detail": "namespace tools: ['followup_task', 'interrupt_agent', 'list_agents', 'send_message', 'spawn_agent', 'wait_agent']"
+   },
+   "feature_stages": {
+    "pass": true,
+    "detail": "code_mode=('under development', 'true'); multi_agent_v2=('stable', 'true'); hooks=('stable', 'true'); plugins=('stable', 'true'); instant_interrupt=('under development', 'true'); multi_agent=('stable', 'true')"
+   },
+   "cell_timers": {
+    "pass": true,
+    "detail": "globals={'performance': 'undefined', 'setTimeout': 'function'} (the runtime must not rely on performance); 200 ms sleep took 202 ms"
+   },
+   "cell_collab_tools": {
+    "pass": true,
+    "detail": "['collaboration__followup_task', 'collaboration__interrupt_agent', 'collaboration__list_agents', 'collaboration__send_message', 'collaboration__spawn_agent', 'collaboration__wait_agent']"
+   },
+   "pretool_bash_payload": {
+    "pass": true,
+    "detail": "2 root Bash PreToolUse; tool_input keys [['command'], ['command']]"
+   },
+   "codex_thread_id": {
+    "pass": true,
+    "detail": "tid=01a1d681-51de-77d3-a9ca-7e1f5ca931fb vs session 01a1d681-51de-77d3-a9ca-7e1f5ca931fb"
+   },
+   "pretool_root_spawn": {
+    "pass": true,
+    "detail": "matcher collaborationspawn_agent fired 1x for the root; tool_input keys ['fork_turns', 'message', 'task_name']"
+   },
+   "list_agents_shape": {
+    "pass": true,
+    "detail": "list1=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-DONE\"}}]"
+   },
+   "subagent_start": {
+    "pass": true,
+    "detail": "1 SubagentStart; agent_id=01a1d681-5433-7131-bb42-ca1f000fdb35; rollout agent_path=/root/cxu_probe_a1b2c3_1"
+   },
+   "subagent_stop_fields": {
+    "pass": true,
+    "detail": "2 SubagentStop; agent_type=default; missing []"
+   },
+   "hook_context_channels": {
+    "pass": true,
+    "detail": "root: SS=True UPS=True; child: SubagentStart=True"
+   },
+   "no_root_text_in_child": {
+    "pass": true,
+    "detail": "4 child requests; root hook events seen for the child: []"
+   },
+   "lever_b_child_spawn": {
+    "pass": true,
+    "detail": "child spawn PreToolUse with agent_id: 1; grandchild requests 0; SubagentStart 1; child saw: threw: Tool call blocked by PreToolUse hook: CXU-LEVER-B-DENY. Tool: collaborationspawn_agent"
+   },
+   "command_execution_record": {
+    "pass": true,
+    "detail": "1 record(s); keys ['aggregated_output', 'command', 'cwd', 'duration', 'exit_code', 'id', 'parsed_cmd', 'process_id', 'source', 'status', 'type']; command=['/bin/bash', '-c', 'echo CXU-CHILD-NESTED-551']"
+   },
+   "child_tmp_0700": {
+    "pass": true,
+    "detail": "700\nTMP-OK\n"
+   },
+   "followup_task": {
+    "pass": true,
+    "detail": "followup=; list2=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-FOLLOWUP-DONE\"}}]"
+   },
+   "stop_block_once": {
+    "pass": true,
+    "detail": "2 Stop events; stop_hook_active=[False, True]; reason fed back=True; final ROOT-AFTER-STOP=True"
+   },
+   "untrusted_hooks_inert": {
+    "pass": true,
+    "detail": "untrusted: rc=0, hook log exists=False; trusted run fired 21 hooks"
+   }
+  },
+  "secsA": 3.1,
+  "rcA": 0,
+  "rcB": 0
+ },
+ {
+  "binary": "/home/mludvig/.codex/packages/app-server-daemon/releases/0.167.2-x86_64-unknown-linux-musl/bin/codex",
+  "version": "codex-cli 0.167.2",
+  "checks": {
+   "code_mode_exec_tool": {
+    "pass": true,
+    "detail": "exec custom tool with the 1800000 ms default yield"
+   },
+   "collaboration_namespace": {
+    "pass": true,
+    "detail": "namespace tools: ['followup_task', 'interrupt_agent', 'list_agents', 'send_message', 'spawn_agent', 'wait_agent']"
+   },
+   "feature_stages": {
+    "pass": true,
+    "detail": "code_mode=('under development', 'true'); multi_agent_v2=('stable', 'true'); hooks=('stable', 'true'); plugins=('stable', 'true'); instant_interrupt=('under development', 'true'); multi_agent=('stable', 'true')"
+   },
+   "cell_timers": {
+    "pass": true,
+    "detail": "globals={'performance': 'undefined', 'setTimeout': 'function'} (the runtime must not rely on performance); 200 ms sleep took 202 ms"
+   },
+   "cell_collab_tools": {
+    "pass": true,
+    "detail": "['collaboration__followup_task', 'collaboration__interrupt_agent', 'collaboration__list_agents', 'collaboration__send_message', 'collaboration__spawn_agent', 'collaboration__wait_agent']"
+   },
+   "pretool_bash_payload": {
+    "pass": true,
+    "detail": "2 root Bash PreToolUse; tool_input keys [['command'], ['command']]"
+   },
+   "codex_thread_id": {
+    "pass": true,
+    "detail": "tid=01a1d681-61c6-76d0-9ee7-014ddef8f3be vs session 01a1d681-61c6-76d0-9ee7-014ddef8f3be"
+   },
+   "pretool_root_spawn": {
+    "pass": true,
+    "detail": "matcher collaborationspawn_agent fired 1x for the root; tool_input keys ['fork_turns', 'message', 'task_name']"
+   },
+   "list_agents_shape": {
+    "pass": true,
+    "detail": "list1=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-DONE\"}}]"
+   },
+   "subagent_start": {
+    "pass": true,
+    "detail": "1 SubagentStart; agent_id=01a1d681-6410-7d50-a483-eb217297e8bb; rollout agent_path=/root/cxu_probe_a1b2c3_1"
+   },
+   "subagent_stop_fields": {
+    "pass": true,
+    "detail": "2 SubagentStop; agent_type=default; missing []"
+   },
+   "hook_context_channels": {
+    "pass": true,
+    "detail": "root: SS=True UPS=True; child: SubagentStart=True"
+   },
+   "no_root_text_in_child": {
+    "pass": true,
+    "detail": "4 child requests; root hook events seen for the child: []"
+   },
+   "lever_b_child_spawn": {
+    "pass": true,
+    "detail": "child spawn PreToolUse with agent_id: 1; grandchild requests 0; SubagentStart 1; child saw: threw: Tool call blocked by PreToolUse hook: CXU-LEVER-B-DENY. Tool: collaborationspawn_agent"
+   },
+   "command_execution_record": {
+    "pass": true,
+    "detail": "1 record(s); keys ['aggregated_output', 'command', 'cwd', 'duration', 'exit_code', 'id', 'parsed_cmd', 'process_id', 'source', 'status', 'type']; command=['/bin/bash', '-c', 'echo CXU-CHILD-NESTED-551']"
+   },
+   "child_tmp_0700": {
+    "pass": true,
+    "detail": "700\nTMP-OK\n"
+   },
+   "followup_task": {
+    "pass": true,
+    "detail": "followup=; list2=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-FOLLOWUP-DONE\"}}]"
+   },
+   "stop_block_once": {
+    "pass": true,
+    "detail": "2 Stop events; stop_hook_active=[False, True]; reason fed back=True; final ROOT-AFTER-STOP=True"
+   },
+   "untrusted_hooks_inert": {
+    "pass": true,
+    "detail": "untrusted: rc=0, hook log exists=False; trusted run fired 21 hooks"
+   }
+  },
+  "secsA": 3.1,
+  "rcA": 0,
+  "rcB": 0
+ },
+ {
+  "binary": "/home/mludvig/.codex/packages/app-server-daemon/releases/0.168.0-x86_64-unknown-linux-musl/bin/codex",
+  "version": "codex-cli 0.168.0",
+  "checks": {
+   "code_mode_exec_tool": {
+    "pass": true,
+    "detail": "exec custom tool with the 1800000 ms default yield"
+   },
+   "collaboration_namespace": {
+    "pass": true,
+    "detail": "namespace tools: ['followup_task', 'interrupt_agent', 'list_agents', 'send_message', 'spawn_agent', 'wait_agent']"
+   },
+   "feature_stages": {
+    "pass": true,
+    "detail": "code_mode=('under development', 'true'); multi_agent_v2=('stable', 'true'); hooks=('stable', 'true'); plugins=('stable', 'true'); instant_interrupt=('under development', 'true'); multi_agent=('deprecated', 'true')"
+   },
+   "cell_timers": {
+    "pass": true,
+    "detail": "globals={'performance': 'undefined', 'setTimeout': 'function'} (the runtime must not rely on performance); 200 ms sleep took 202 ms"
+   },
+   "cell_collab_tools": {
+    "pass": true,
+    "detail": "['collaboration__followup_task', 'collaboration__interrupt_agent', 'collaboration__list_agents', 'collaboration__send_message', 'collaboration__spawn_agent', 'collaboration__wait_agent']"
+   },
+   "pretool_bash_payload": {
+    "pass": true,
+    "detail": "2 root Bash PreToolUse; tool_input keys [['command'], ['command']]"
+   },
+   "codex_thread_id": {
+    "pass": true,
+    "detail": "tid=01a1d681-7135-7981-b66d-c33c4d6ebd72 vs session 01a1d681-7135-7981-b66d-c33c4d6ebd72"
+   },
+   "pretool_root_spawn": {
+    "pass": true,
+    "detail": "matcher collaborationspawn_agent fired 1x for the root; tool_input keys ['fork_turns', 'message', 'task_name']"
+   },
+   "list_agents_shape": {
+    "pass": true,
+    "detail": "list1=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-DONE\"}}]"
+   },
+   "subagent_start": {
+    "pass": true,
+    "detail": "1 SubagentStart; agent_id=01a1d681-736e-7992-b7dc-e3c6855ae234; rollout agent_path=/root/cxu_probe_a1b2c3_1"
+   },
+   "subagent_stop_fields": {
+    "pass": true,
+    "detail": "2 SubagentStop; agent_type=default; missing []"
+   },
+   "hook_context_channels": {
+    "pass": true,
+    "detail": "root: SS=True UPS=True; child: SubagentStart=True"
+   },
+   "no_root_text_in_child": {
+    "pass": true,
+    "detail": "4 child requests; root hook events seen for the child: []"
+   },
+   "lever_b_child_spawn": {
+    "pass": true,
+    "detail": "child spawn PreToolUse with agent_id: 1; grandchild requests 0; SubagentStart 1; child saw: threw: Tool call blocked by PreToolUse hook: CXU-LEVER-B-DENY. Tool: collaborationspawn_agent"
+   },
+   "command_execution_record": {
+    "pass": true,
+    "detail": "1 record(s); keys ['aggregated_output', 'command', 'cwd', 'duration', 'exit_code', 'id', 'parsed_cmd', 'process_id', 'source', 'status', 'type']; command=['/bin/bash', '-c', 'echo CXU-CHILD-NESTED-551']"
+   },
+   "child_tmp_0700": {
+    "pass": true,
+    "detail": "700\nTMP-OK\n"
+   },
+   "followup_task": {
+    "pass": true,
+    "detail": "followup=; list2=[{\"agent_name\": \"/root\", \"agent_status\": \"running\"}, {\"agent_name\": \"/root/cxu_probe_a1b2c3_1\", \"agent_status\": {\"completed\": \"CHILD-FOLLOWUP-DONE\"}}]"
+   },
+   "stop_block_once": {
+    "pass": true,
+    "detail": "2 Stop events; stop_hook_active=[False, True]; reason fed back=True; final ROOT-AFTER-STOP=True"
+   },
+   "untrusted_hooks_inert": {
+    "pass": true,
+    "detail": "untrusted: rc=0, hook log exists=False; trusted run fired 21 hooks"
+   }
+  },
+  "secsA": 3.0,
+  "rcA": 0,
+  "rcB": 0
+ }
+]
