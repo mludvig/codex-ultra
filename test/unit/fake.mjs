@@ -44,7 +44,8 @@ export function defaultBehave(a, msg) {
   return { ms, write: a.schema ? JSON.stringify({ n: 7 }) : 'R(' + t.trim() + ')' };
 }
 
-// opt: { behave, limit (thread cap), agents (share children across runtime loads = same session), dead: {v} }
+// opt: { behave, limit (thread cap), agents (share children across runtime loads = same session), dead: {v},
+//        gate: {p} (while p is a promise every tool call waits for it: a cell whose turn ended, report 19) }
 export function makeFake(env, opt = {}) {
   const agents = opt.agents || new Map();
   const dead = opt.dead || { v: false };
@@ -117,6 +118,7 @@ export function makeFake(env, opt = {}) {
       return { previous_status: prev };
     },
   };
+  if (opt.gate) for (const [k, f] of Object.entries(tools)) tools[k] = async (...a) => { while (opt.gate.p) await opt.gate.p; return f(...a); };
   return { tools, agents, calls, dead, instances };
 }
 

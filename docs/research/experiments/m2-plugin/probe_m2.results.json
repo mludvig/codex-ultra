@@ -1,0 +1,1067 @@
+[
+ {
+  "bin": "codex-cli 0.168.0",
+  "untrusted": {
+   "trustStatus": [
+    "untrusted"
+   ],
+   "plugin_events": 0,
+   "am_events": 2
+  },
+  "install": [
+   [
+    0,
+    "` from /tmp/cxu-scratch-m2/probe/0/t/mkt.\nInstalled marketplace root: /tmp/cxu-scratch-m2/probe/0/t/mkt\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/0/t/home\"))"
+   ],
+   [
+    0,
+    "t`.\nInstalled plugin root: /tmp/cxu-scratch-m2/probe/0/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/0/t/home\"))"
+   ]
+  ],
+  "trust": [
+   {
+    "key": "session_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:4c2c2532f55819495b7b50b42d471d7654e32c2bdfbc0f9f9471c40784f6e635/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:4c2c2532f55819495b7b50b42d471d7654e32c2bdfbc0f9f9471c40784f6e635/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": 0
+   },
+   {
+    "key": "user_prompt_submit:0:0",
+    "decl_ok": true,
+    "current": "sha256:0773a5f7999f1a30468ff8507767876e440c510c338c48050c6a54580f12d177/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:0773a5f7999f1a30468ff8507767876e440c510c338c48050c6a54580f12d177/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "pre_tool_use:0:0",
+    "decl_ok": true,
+    "current": "sha256:0b1f5955fcaa94e0a5530db8255789b4e13454e9689574c232e47dcc1b25709e/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:0b1f5955fcaa94e0a5530db8255789b4e13454e9689574c232e47dcc1b25709e/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:842779d3a41e52c9a7008560127875bc4b5f500e4bead26d225bb4c29d04912d/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:842779d3a41e52c9a7008560127875bc4b5f500e4bead26d225bb4c29d04912d/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:db3714407a7bbb380e8393ffa93cf7a8043ed426e7abd8d141c26e04d0d34f35/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:db3714407a7bbb380e8393ffa93cf7a8043ed426e7abd8d141c26e04d0d34f35/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:a537d235cef638343d23cf366905b3d63e0de85bdadcffe3ce8885b8447a501b/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "ours": "sha256:a537d235cef638343d23cf366905b3d63e0de85bdadcffe3ce8885b8447a501b/sha256:4cbe25d9d91698384845646251c77543cae248d0226ed00d4f668d6144462879",
+    "status": "trusted",
+    "limit": null
+   }
+  ],
+  "hooks_list_errors": [],
+  "thread": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+  "ctx": {
+   "PROBE-plugin-SS": 1,
+   "PROBE-END": 1,
+   "PROBE-am-SS": 1,
+   "PROBE-plugin-UPS": 1,
+   "PROBE-am-UPS": 1,
+   "x3000": true,
+   "spill_hint": true
+  },
+  "steer": {
+   "rpc": {
+    "result": {
+     "turnId": "01a1d6c7-1f17-7fa0-9c9d-34b2092ef056"
+    }
+   },
+   "rpc_secs": 0.01,
+   "turn": "completed",
+   "turn_secs": 2.0,
+   "cell_end_after_steer_s": null,
+   "root_requests": 1,
+   "requests_between_steer_and_cell_end": 0,
+   "steer_in_any_request": false,
+   "agent_messages": [],
+   "notes_with_block_reason": [
+    "hook/completed"
+   ],
+   "ups_events": [
+    [
+     "am",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "plugin",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "am",
+     "ultra status",
+     true
+    ],
+    [
+     "plugin",
+     "ultra status",
+     true
+    ]
+   ],
+   "note_methods": [
+    "account/rateLimits/updated",
+    "hook/completed",
+    "hook/started",
+    "item/completed",
+    "item/started",
+    "thread/status/changed",
+    "thread/tokenUsage/updated",
+    "turn/completed",
+    "turn/started",
+    "warning"
+   ],
+   "abandoned_cell_ran_exec_at_14s": 0
+  },
+  "post": {
+   "PostToolUse_calls_cell_turn": 3,
+   "tools": [
+    "collaborationlist_agents",
+    "collaborationspawn_agent"
+   ]
+  },
+  "guardian": {
+   "reviewer_requests": 3,
+   "reviewer_ctx": [],
+   "non_root_events": []
+  },
+  "env": {
+   "SHELL": "/bin/bash",
+   "PLUGIN_ROOT": "/tmp/cxu-scratch-m2/probe/0/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1",
+   "XDG_DATA_HOME": "/tmp/cxu-scratch-m2/probe/0/xdg",
+   "CXU_PROBE_MARK": "from-app-server",
+   "CXU_MOCK_KEY": "mock",
+   "HOME": "/home/mludvig",
+   "PLUGIN_DATA": "/tmp/cxu-scratch-m2/probe/0/t/home/plugins/data/cxuprobe-cxuprobe-mkt",
+   "CODEX_HOME": "/tmp/cxu-scratch-m2/probe/0/t/home",
+   "XDG_RUNTIME_DIR": "/run/user/1000",
+   "XDG_DATA_DIRS": "/usr/local/share:/usr/share:/var/lib/snapd/desktop"
+  },
+  "env_n": 67,
+  "payload_keys": {
+   "am:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "plugin:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "am:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:Stop": [
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:PreToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "am:PostToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStart": [
+    "agent_id",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStop": [
+    "agent_id",
+    "agent_transcript_path",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ]
+  },
+  "sessions": [
+   [
+    true,
+    "PostToolUse"
+   ],
+   [
+    true,
+    "PreToolUse"
+   ],
+   [
+    true,
+    "SessionStart"
+   ],
+   [
+    true,
+    "Stop"
+   ],
+   [
+    true,
+    "SubagentStart"
+   ],
+   [
+    true,
+    "SubagentStop"
+   ],
+   [
+    true,
+    "UserPromptSubmit"
+   ]
+  ],
+  "subagent_payloads": [
+   {
+    "session_id": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+    "turn_id": "01a1d6c7-1f17-7fa0-9c9d-34b2092ef056",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1e67-71c2-9a8e-3e87bea04258.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/0/t/w",
+    "hook_event_name": "PreToolUse",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "tool_name": "collaborationspawn_agent",
+    "tool_input": {
+     "task_name": "probe_child",
+     "message": "PROBE-CHILD-TASK",
+     "fork_turns": "none"
+    },
+    "tool_use_id": "exec-eef2559c-33af-40df-9b5c-adfc5585c39d"
+   },
+   {
+    "session_id": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+    "turn_id": "01a1d6c7-1f7b-76a0-b3ab-f1a966740598",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1f76-7383-af85-ce5f1aff97ce.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/0/t/w",
+    "hook_event_name": "SubagentStart",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "agent_id": "01a1d6c7-1f76-7383-af85-ce5f1aff97ce",
+    "agent_type": "default"
+   },
+   {
+    "session_id": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+    "turn_id": "01a1d6c7-1f7b-76a0-b3ab-f1a966740598",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1e67-71c2-9a8e-3e87bea04258.jsonl",
+    "agent_transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1f76-7383-af85-ce5f1aff97ce.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/0/t/w",
+    "hook_event_name": "SubagentStop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false,
+    "agent_id": "01a1d6c7-1f76-7383-af85-ce5f1aff97ce",
+    "agent_type": "default",
+    "last_assistant_message": "CHILD-DONE"
+   }
+  ],
+  "stop_payloads": [
+   {
+    "session_id": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+    "turn_id": "01a1d6c7-1e7f-7a90-8175-c4caa45d4e28",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1e67-71c2-9a8e-3e87bea04258.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/0/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   },
+   {
+    "session_id": "01a1d6c7-1e67-71c2-9a8e-3e87bea04258",
+    "turn_id": "01a1d6c7-6185-7e42-9db3-20ada33a4f70",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/0/t/home/sessions/2026/11/14/rollout-2026-11-14T10-18-56-01a1d6c7-1e67-71c2-9a8e-3e87bea04258.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/0/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   }
+  ]
+ },
+ {
+  "bin": "codex-cli 0.167.1",
+  "untrusted": {
+   "trustStatus": [
+    "untrusted"
+   ],
+   "plugin_events": 0,
+   "am_events": 2
+  },
+  "install": [
+   [
+    0,
+    "` from /tmp/cxu-scratch-m2/probe/1/t/mkt.\nInstalled marketplace root: /tmp/cxu-scratch-m2/probe/1/t/mkt\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/1/t/home\"))"
+   ],
+   [
+    0,
+    "t`.\nInstalled plugin root: /tmp/cxu-scratch-m2/probe/1/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/1/t/home\"))"
+   ]
+  ],
+  "trust": [
+   {
+    "key": "session_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:d6039b3ffa71b069a3c3e70d409178eef59653531e46a54746bf03c1f5e4b093/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:d6039b3ffa71b069a3c3e70d409178eef59653531e46a54746bf03c1f5e4b093/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": 0
+   },
+   {
+    "key": "user_prompt_submit:0:0",
+    "decl_ok": true,
+    "current": "sha256:90396ce0f12d8c8cebe8cdae34efea72a523d47b43d3abe5c5e07b0860d28e49/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:90396ce0f12d8c8cebe8cdae34efea72a523d47b43d3abe5c5e07b0860d28e49/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "pre_tool_use:0:0",
+    "decl_ok": true,
+    "current": "sha256:240c03f53320f701e528c04f5baaea49f3ad14135ff4fa9804c831d68fea7254/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:240c03f53320f701e528c04f5baaea49f3ad14135ff4fa9804c831d68fea7254/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:1040c8330248682a0015074599cfa15a8527994ffb3b9457151ac9a16fd52275/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:1040c8330248682a0015074599cfa15a8527994ffb3b9457151ac9a16fd52275/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:fa37bf89ee8d019c5d497f595d40fb4de018efdcf42be914c9055607f5bff2e9/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:fa37bf89ee8d019c5d497f595d40fb4de018efdcf42be914c9055607f5bff2e9/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:7e8927f25d29831c4aaa373ca8246058be73fbb4e52f0d4e7354b2a2fd2ca862/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "ours": "sha256:7e8927f25d29831c4aaa373ca8246058be73fbb4e52f0d4e7354b2a2fd2ca862/sha256:26a662e2f1618d901453fb804d2526d004f61d5475cbf1ad948e284600179517",
+    "status": "trusted",
+    "limit": null
+   }
+  ],
+  "hooks_list_errors": [],
+  "thread": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+  "ctx": {
+   "PROBE-plugin-SS": 1,
+   "PROBE-END": 1,
+   "PROBE-am-SS": 1,
+   "PROBE-plugin-UPS": 1,
+   "PROBE-am-UPS": 1,
+   "x3000": true,
+   "spill_hint": true
+  },
+  "steer": {
+   "rpc": {
+    "result": {
+     "turnId": "01a1d6c7-6ae5-7c33-a33c-1f1d7f30a0f3"
+    }
+   },
+   "rpc_secs": 0.01,
+   "turn": "completed",
+   "turn_secs": 2.0,
+   "cell_end_after_steer_s": null,
+   "root_requests": 1,
+   "requests_between_steer_and_cell_end": 0,
+   "steer_in_any_request": false,
+   "agent_messages": [],
+   "notes_with_block_reason": [
+    "hook/completed"
+   ],
+   "ups_events": [
+    [
+     "am",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "plugin",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "am",
+     "ultra status",
+     true
+    ],
+    [
+     "plugin",
+     "ultra status",
+     true
+    ]
+   ],
+   "note_methods": [
+    "account/rateLimits/updated",
+    "hook/completed",
+    "hook/started",
+    "item/completed",
+    "item/started",
+    "thread/status/changed",
+    "thread/tokenUsage/updated",
+    "turn/completed",
+    "turn/started",
+    "warning"
+   ],
+   "abandoned_cell_ran_exec_at_14s": 0
+  },
+  "post": {
+   "PostToolUse_calls_cell_turn": 3,
+   "tools": [
+    "collaborationlist_agents",
+    "collaborationspawn_agent"
+   ]
+  },
+  "guardian": {
+   "reviewer_requests": 3,
+   "reviewer_ctx": [],
+   "non_root_events": []
+  },
+  "env": {
+   "SHELL": "/bin/bash",
+   "PLUGIN_ROOT": "/tmp/cxu-scratch-m2/probe/1/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1",
+   "XDG_DATA_HOME": "/tmp/cxu-scratch-m2/probe/1/xdg",
+   "CXU_PROBE_MARK": "from-app-server",
+   "CXU_MOCK_KEY": "mock",
+   "HOME": "/home/mludvig",
+   "PLUGIN_DATA": "/tmp/cxu-scratch-m2/probe/1/t/home/plugins/data/cxuprobe-cxuprobe-mkt",
+   "CODEX_HOME": "/tmp/cxu-scratch-m2/probe/1/t/home",
+   "XDG_RUNTIME_DIR": "/run/user/1000",
+   "XDG_DATA_DIRS": "/usr/local/share:/usr/share:/var/lib/snapd/desktop"
+  },
+  "env_n": 67,
+  "payload_keys": {
+   "am:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "plugin:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "plugin:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "am:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:Stop": [
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:PreToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "am:PostToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStart": [
+    "agent_id",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStop": [
+    "agent_id",
+    "agent_transcript_path",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ]
+  },
+  "sessions": [
+   [
+    true,
+    "PostToolUse"
+   ],
+   [
+    true,
+    "PreToolUse"
+   ],
+   [
+    true,
+    "SessionStart"
+   ],
+   [
+    true,
+    "Stop"
+   ],
+   [
+    true,
+    "SubagentStart"
+   ],
+   [
+    true,
+    "SubagentStop"
+   ],
+   [
+    true,
+    "UserPromptSubmit"
+   ]
+  ],
+  "subagent_payloads": [
+   {
+    "session_id": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+    "turn_id": "01a1d6c7-6ae5-7c33-a33c-1f1d7f30a0f3",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6a28-7983-87e6-e3ec14b54a0b.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/1/t/w",
+    "hook_event_name": "PreToolUse",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "tool_name": "collaborationspawn_agent",
+    "tool_input": {
+     "task_name": "probe_child",
+     "message": "PROBE-CHILD-TASK",
+     "fork_turns": "none"
+    },
+    "tool_use_id": "exec-5f371a7d-985b-4227-a535-4b139161060e"
+   },
+   {
+    "session_id": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+    "turn_id": "01a1d6c7-6b42-7782-8a2d-00913e2c75dc",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6b3e-7962-8911-d1fb0c9745d0.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/1/t/w",
+    "hook_event_name": "SubagentStart",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "agent_id": "01a1d6c7-6b3e-7962-8911-d1fb0c9745d0",
+    "agent_type": "default"
+   },
+   {
+    "session_id": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+    "turn_id": "01a1d6c7-6b42-7782-8a2d-00913e2c75dc",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6a28-7983-87e6-e3ec14b54a0b.jsonl",
+    "agent_transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6b3e-7962-8911-d1fb0c9745d0.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/1/t/w",
+    "hook_event_name": "SubagentStop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false,
+    "agent_id": "01a1d6c7-6b3e-7962-8911-d1fb0c9745d0",
+    "agent_type": "default",
+    "last_assistant_message": "CHILD-DONE"
+   }
+  ],
+  "stop_payloads": [
+   {
+    "session_id": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+    "turn_id": "01a1d6c7-6a41-76a1-b68d-09e8e8f81e1e",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6a28-7983-87e6-e3ec14b54a0b.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/1/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   },
+   {
+    "session_id": "01a1d6c7-6a28-7983-87e6-e3ec14b54a0b",
+    "turn_id": "01a1d6c7-ad57-7863-89aa-0a249ea717df",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/1/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-15-01a1d6c7-6a28-7983-87e6-e3ec14b54a0b.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/1/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   }
+  ]
+ },
+ {
+  "bin": "codex-cli 0.167.2",
+  "untrusted": {
+   "trustStatus": [
+    "untrusted"
+   ],
+   "plugin_events": 0,
+   "am_events": 2
+  },
+  "install": [
+   [
+    0,
+    "` from /tmp/cxu-scratch-m2/probe/2/t/mkt.\nInstalled marketplace root: /tmp/cxu-scratch-m2/probe/2/t/mkt\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/2/t/home\"))"
+   ],
+   [
+    0,
+    "t`.\nInstalled plugin root: /tmp/cxu-scratch-m2/probe/2/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1\nWARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir \"/tmp\" (codex_home: AbsolutePathBuf(\"/tmp/cxu-scratch-m2/probe/2/t/home\"))"
+   ]
+  ],
+  "trust": [
+   {
+    "key": "session_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:1a513b8372fb33189bfcd513d4b9b9ab5832b8a8382e482d3a8cb677ff793a23/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:1a513b8372fb33189bfcd513d4b9b9ab5832b8a8382e482d3a8cb677ff793a23/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": 0
+   },
+   {
+    "key": "user_prompt_submit:0:0",
+    "decl_ok": true,
+    "current": "sha256:9752161432d545f07591d633eb7cebb4bf2eb9dcc6e3c47f1dbc8914853b844b/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:9752161432d545f07591d633eb7cebb4bf2eb9dcc6e3c47f1dbc8914853b844b/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "pre_tool_use:0:0",
+    "decl_ok": true,
+    "current": "sha256:c151a3ebe7882dcacb2c422509406135a872e5116685d5407f47e175a42506fd/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:c151a3ebe7882dcacb2c422509406135a872e5116685d5407f47e175a42506fd/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_start:0:0",
+    "decl_ok": true,
+    "current": "sha256:2f3adfac6612b0134cf6850bf723677cc8e7762c303f1441cbbc91007211e86e/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:2f3adfac6612b0134cf6850bf723677cc8e7762c303f1441cbbc91007211e86e/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "subagent_stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:be9dc4cfc00e8fa741277bbcd6763e509568d74115743001cf5e631c4ae41979/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:be9dc4cfc00e8fa741277bbcd6763e509568d74115743001cf5e631c4ae41979/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": null
+   },
+   {
+    "key": "stop:0:0",
+    "decl_ok": true,
+    "current": "sha256:b1a6a43def487372e36d74199cbc8d7a099bbee5fbe6c240c9afdec0cb9434ba/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "ours": "sha256:b1a6a43def487372e36d74199cbc8d7a099bbee5fbe6c240c9afdec0cb9434ba/sha256:7c7d8c1d7f24043a541efa4f3a4ffdb9ea61e511669228e817ca348bbc890c91",
+    "status": "trusted",
+    "limit": null
+   }
+  ],
+  "hooks_list_errors": [],
+  "thread": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+  "ctx": {
+   "PROBE-plugin-SS": 1,
+   "PROBE-END": 1,
+   "PROBE-am-SS": 1,
+   "PROBE-plugin-UPS": 1,
+   "PROBE-am-UPS": 1,
+   "x3000": true,
+   "spill_hint": true
+  },
+  "steer": {
+   "rpc": {
+    "result": {
+     "turnId": "01a1d6c7-b6bb-7b43-b97a-42d90280ac69"
+    }
+   },
+   "rpc_secs": 0.01,
+   "turn": "completed",
+   "turn_secs": 2.0,
+   "cell_end_after_steer_s": null,
+   "root_requests": 1,
+   "requests_between_steer_and_cell_end": 0,
+   "steer_in_any_request": false,
+   "agent_messages": [],
+   "notes_with_block_reason": [
+    "hook/completed"
+   ],
+   "ups_events": [
+    [
+     "am",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "plugin",
+     "PROBE-CELL",
+     true
+    ],
+    [
+     "am",
+     "ultra status",
+     true
+    ],
+    [
+     "plugin",
+     "ultra status",
+     true
+    ]
+   ],
+   "note_methods": [
+    "account/rateLimits/updated",
+    "hook/completed",
+    "hook/started",
+    "item/completed",
+    "item/started",
+    "thread/status/changed",
+    "thread/tokenUsage/updated",
+    "turn/completed",
+    "turn/started",
+    "warning"
+   ],
+   "abandoned_cell_ran_exec_at_14s": 0
+  },
+  "post": {
+   "PostToolUse_calls_cell_turn": 3,
+   "tools": [
+    "collaborationlist_agents",
+    "collaborationspawn_agent"
+   ]
+  },
+  "guardian": {
+   "reviewer_requests": 3,
+   "reviewer_ctx": [],
+   "non_root_events": []
+  },
+  "env": {
+   "SHELL": "/bin/bash",
+   "PLUGIN_ROOT": "/tmp/cxu-scratch-m2/probe/2/t/home/plugins/cache/cxuprobe-mkt/cxuprobe/0.0.1",
+   "XDG_DATA_HOME": "/tmp/cxu-scratch-m2/probe/2/xdg",
+   "CXU_PROBE_MARK": "from-app-server",
+   "CXU_MOCK_KEY": "mock",
+   "HOME": "/home/mludvig",
+   "PLUGIN_DATA": "/tmp/cxu-scratch-m2/probe/2/t/home/plugins/data/cxuprobe-cxuprobe-mkt",
+   "CODEX_HOME": "/tmp/cxu-scratch-m2/probe/2/t/home",
+   "XDG_RUNTIME_DIR": "/run/user/1000",
+   "XDG_DATA_DIRS": "/usr/local/share:/usr/share:/var/lib/snapd/desktop"
+  },
+  "env_n": 67,
+  "payload_keys": {
+   "am:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "plugin:SessionStart": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "source",
+    "transcript_path"
+   ],
+   "am:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:UserPromptSubmit": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "prompt",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:Stop": [
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:PreToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "am:PostToolUse": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStart": [
+    "agent_id",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "plugin:SubagentStop": [
+    "agent_id",
+    "agent_transcript_path",
+    "agent_type",
+    "cwd",
+    "hook_event_name",
+    "last_assistant_message",
+    "model",
+    "permission_mode",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path",
+    "turn_id"
+   ]
+  },
+  "sessions": [
+   [
+    true,
+    "PostToolUse"
+   ],
+   [
+    true,
+    "PreToolUse"
+   ],
+   [
+    true,
+    "SessionStart"
+   ],
+   [
+    true,
+    "Stop"
+   ],
+   [
+    true,
+    "SubagentStart"
+   ],
+   [
+    true,
+    "SubagentStop"
+   ],
+   [
+    true,
+    "UserPromptSubmit"
+   ]
+  ],
+  "subagent_payloads": [
+   {
+    "session_id": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+    "turn_id": "01a1d6c7-b6bb-7b43-b97a-42d90280ac69",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-34-01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/2/t/w",
+    "hook_event_name": "PreToolUse",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "tool_name": "collaborationspawn_agent",
+    "tool_input": {
+     "task_name": "probe_child",
+     "message": "PROBE-CHILD-TASK",
+     "fork_turns": "none"
+    },
+    "tool_use_id": "exec-3f60b556-4c61-487d-8eca-55513d57b8dc"
+   },
+   {
+    "session_id": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+    "turn_id": "01a1d6c7-b722-7451-9d0f-71478ec1e3e9",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-35-01a1d6c7-b71d-7ab3-945c-7600cb00749b.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/2/t/w",
+    "hook_event_name": "SubagentStart",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "agent_id": "01a1d6c7-b71d-7ab3-945c-7600cb00749b",
+    "agent_type": "default"
+   },
+   {
+    "session_id": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+    "turn_id": "01a1d6c7-b722-7451-9d0f-71478ec1e3e9",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-34-01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb.jsonl",
+    "agent_transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-35-01a1d6c7-b71d-7ab3-945c-7600cb00749b.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/2/t/w",
+    "hook_event_name": "SubagentStop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false,
+    "agent_id": "01a1d6c7-b71d-7ab3-945c-7600cb00749b",
+    "agent_type": "default",
+    "last_assistant_message": "CHILD-DONE"
+   }
+  ],
+  "stop_payloads": [
+   {
+    "session_id": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+    "turn_id": "01a1d6c7-b633-7cf3-9a49-f661689169f6",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-34-01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/2/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   },
+   {
+    "session_id": "01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb",
+    "turn_id": "01a1d6c7-f933-77f0-b7a4-f5fd0a7e53c9",
+    "transcript_path": "/tmp/cxu-scratch-m2/probe/2/t/home/sessions/2026/11/14/rollout-2026-11-14T10-19-34-01a1d6c7-b61a-7c60-9e2b-59584e1cb3bb.jsonl",
+    "cwd": "/tmp/cxu-scratch-m2/probe/2/t/w",
+    "hook_event_name": "Stop",
+    "model": "global.openai.gpt-6.1-sol",
+    "permission_mode": "default",
+    "stop_hook_active": false
+   }
+  ]
+ }
+]

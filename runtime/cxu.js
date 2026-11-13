@@ -80,8 +80,13 @@ const taskName = (slug, runId, key, n) => slug + '_' + sha256hex(runId + '|' + k
 const asciiJson = (v) => JSON.stringify(v).replace(/[\u007f-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const errMsg = (e) => (e && e.message) ? e.message : String(e);
 const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
+// ADR-0018: a cell that outlives its turn runs again whenever any later turn is active (report 19). Once a
+// newer cell has claimed the run (run() or cancel() rewrote <runDir>/owner), every command of this cell fails.
+let OWNER = null; // { file, token, lost() }
 async function sh(cmd, maxTok = 20000) {
-  const r = await T.exec_command({ cmd, login: false, max_output_tokens: maxTok });
+  const g = OWNER ? '[ "$(cat ' + q(OWNER.file) + ' 2>/dev/null)" = ' + q(OWNER.token) + ' ] || { echo CXU_SUPERSEDED; exit 97; }\n' : '';
+  const r = await T.exec_command({ cmd: g + cmd, login: false, max_output_tokens: maxTok });
+  if (OWNER && r.exit_code === 97 && String(r.output).includes('CXU_SUPERSEDED')) { OWNER.lost(); throw new Error('superseded: a newer cell owns this run'); }
   if (r.exit_code !== 0 && r.exit_code !== undefined && r.exit_code !== null) throw new Error('shell exit ' + r.exit_code + ': ' + String(r.output).slice(0, 400));
   return String(r.output ?? '');
 }
@@ -530,6 +535,7 @@ function makeRun(cfg) {
 // ADR-0010: one explicit status; a run where every agent call failed is never `completed`.
 function statusOf(R, error) {
   const h = R.halted();
+  if (h && h.kind === 'superseded') return 'superseded';
   if (h && h.kind === 'paused') return 'paused';
   if (h || R.caps.length) return 'incomplete';
   if (error != null) return 'failed';
@@ -555,7 +561,10 @@ async function run(o) {
   const cfg = { runId, base, state: env.state, concurrency: o.concurrency || 8, maxAgents: o.maxAgents || 64, wallMs: o.wallMs || 1740000,
     maxRepairs: o.maxRepairs ?? 5, pollMs: o.pollMs || 0 };
   const R = makeRun(cfg);
-  await sh('mkdir -p ' + q(base + '/out') + ' ' + q(base + '/scratch'));
+  const token = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  OWNER = null;
+  await sh('mkdir -p ' + q(base + '/out') + ' ' + q(base + '/scratch') + ' && printf %s ' + q(token) + ' > ' + q(base + '/owner'));
+  OWNER = { file: base + '/owner', token, lost: () => R.halt('superseded', 'a newer cell took over run ' + runId) };
   const prior = R.J.load(await readText(base + '/journal.jsonl'));
   // ADR-0003: a journal written by another runtime version is a full cache miss.
   const other = [...R.J.versions].filter((v) => v !== VERSION);
@@ -576,12 +585,14 @@ async function run(o) {
   R.stop();
   if ('v' in out) result = out.v === undefined ? null : out.v;
   if ('e' in out) { error = errMsg(out.e); R.failures.push('script failed: ' + error); }
-  await R.J.chain;
+  const lost = R.halted() && R.halted().kind === 'superseded';
+  if (lost) R.J.chain.catch(() => {}); else await R.J.chain;
   const status = statusOf(R, error);
   const { phases, curPhase, ...counts } = R.st;
   const res = { runId, status, ungated: true, name, goal: o.goal ?? null, runtime: VERSION, ms: Date.now() - t0, counts, phases,
     failures: R.failures, caps: R.caps, gaps: [], notes: R.notes, error, result, logs: R.logs,
     runDir: base, resultPath: base + '/result.json', reportPath: base + '/report.md', journalPath: base + '/journal.jsonl' };
+  if (lost) return res; // the newer cell owns the run's files
   await writeText(res.resultPath, asciiJson(res) + '\n', false);
   await writeText(res.reportPath, report(res), false);
   await R.J.append({ type: 'finished', status });
@@ -628,7 +639,9 @@ async function cancel(runId) {
   const env = await getEnv();
   const base = env.state + '/runs/' + env.repoKey + '/' + runId;
   const R = makeRun({ base });
+  OWNER = null;
   if (!R.J.load(await readText(base + '/journal.jsonl'))) return JSON.stringify({ runId, status: 'failed', failures: ['no journal for this run in ' + base] });
+  await sh('printf %s cancelled > ' + q(base + '/owner')); // ADR-0018: a live cell of this run stops at its next command
   let interrupted = 0;
   for (const [key, e] of R.J.started) {
     if (R.J.results.has(key) || R.J.failed.has(key)) continue;

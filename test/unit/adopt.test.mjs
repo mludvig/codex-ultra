@@ -75,3 +75,37 @@ test('ADR 0004: another workflow name in the same thread does not adopt', async 
   assert.notEqual(r.runId, id); assert.equal(r.result, 1);
   env.cleanup();
 });
+
+// Report 19: a cell whose turn ended without it (a blocked steer, a model that did not re-wait) is not killed; it
+// runs again whenever a later turn is active. The gate stands in for that stall.
+test('ADR 0018: a stalled cell that resumes after a newer cell took over its run writes nothing and ends superseded', async () => {
+  const env = scratch('orphan', 'th-orphan-1');
+  const agents = new Map();
+  const behave = (a) => ({ ms: 150, write: 'R(' + a.task.trim() + ')' });
+  const body = "const r = await parallel(['a', 'b', 'c'].map((t) => () => agent(t))); return [...r, await agent('after')];";
+  const gate = { p: null }; let release;
+  const F1 = makeFake(env, { agents, gate, behave });
+  const p1 = (await load(F1.tools)).run({ name: 'orphan', fn: fnOf(body), pollMs: 5 });
+  const tf = env.state + '/threads/th-orphan-1.json';
+  let id = null;
+  for (let i = 0; i < 400 && !id; i++) {
+    await sleep(5);
+    const t = existsSync(tf) && JSON.parse(readFileSync(tf, 'utf8'));
+    const jp = t && env.runDir(t.runId) + '/journal.jsonl';
+    if (jp && existsSync(jp) && jsonl(jp).filter((e) => e.type === 'started').length === 3) id = t.runId;
+  }
+  assert.ok(id, 'cell 1 started 3 children');
+  gate.p = new Promise((r) => { release = r; }); // cell 1's turn ends; its next tool call waits
+  const F2 = makeFake(env, { agents, behave });
+  const r2 = await (await load(F2.tools)).run({ name: 'orphan', fn: fnOf(body), pollMs: 5 });
+  assert.equal(r2.runId, id); assert.equal(r2.status, 'completed');
+  assert.deepEqual(r2.result, ['R(a)', 'R(b)', 'R(c)', 'R(after)']);
+  const files = ['/journal.jsonl', '/result.json', '/report.md'].map((f) => readFileSync(env.runDir(id) + f, 'utf8'));
+  gate.p = null; release(); // a later turn: cell 1 runs again
+  const r1 = await p1;
+  assert.equal(r1.status, 'superseded');
+  assert.deepEqual(['/journal.jsonl', '/result.json', '/report.md'].map((f) => readFileSync(env.runDir(id) + f, 'utf8')), files);
+  assert.equal(JSON.parse(readFileSync(tf, 'utf8')).status, 'completed');
+  assert.equal(F1.calls.spawnOk, 3, 'cell 1 spawned nothing after it resumed');
+  env.cleanup();
+});
