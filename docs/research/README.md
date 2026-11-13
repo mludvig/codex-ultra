@@ -28,6 +28,8 @@ completeness critic; Codex 0.167.1, 0.167.2 and spot checks on 0.168.0):
 | 12 | [standing-mode-and-trust](12-standing-mode-and-trust.md) | G7 hook trust without bypass, plugin packaging, toggle UX, on/off behaviour measurement |
 | 13 | [prior-art-engines-deep-read](13-prior-art-engines-deep-read.md) | Five engines read and tested; reuse verdicts; Linux nested-sandbox failure |
 | 14 | [round2-critique](14-round2-critique.md) | Critic: yield fixed by config, steering a blocked cell, hook channel does not leak, remaining gaps |
+| 15 | [durability-and-0168](15-durability-and-0168.md) | Design round: daemon drain/SIGKILL, adopt-on-re-entry (0 duplicates), 0.168.0 re-checks |
+| 16 | [hook-channel-mode-behaviour](16-hook-channel-mode-behaviour.md) | Design round: compaction re-injection, steer re-block, over-trigger 39% to 3% with mode text v2 |
 
 `experiments/` holds the scripts the agents wrote (hooks, MCP probes, code-mode
 runtime prototypes, runners). Bulky traces and scratch homes are not kept; they
@@ -76,7 +78,8 @@ lived under `/tmp/cxu-scratch-*`. Report citations to `/tmp/...` artifacts refer
 - **Code mode's weaknesses:**
   - Esc or a daemon restart kills the cell, but its children keep running.
   - Nested calls stall while the thread is idle.
-  - Over-triggering on borderline prompts is about 20%.
+  - Over-triggering on borderline prompts was about 20% (round 2); report 16
+    measured 39% with the v1 mode text and 3% with v2.
   - Steering turns a blocked cell back into polling, which costs 3–5x the root
     tokens.
 - **The MCP-hosted async runner is the durable path** (11). Its detached runner

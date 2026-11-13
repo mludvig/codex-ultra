@@ -55,3 +55,5 @@ encode the same evidence-first reasoning used to research it:
 
 - 2026-11-13: research phase — mapping Claude Code's implementation and Codex's
   extension points. See `docs/research/`.
+- 2026-11-13: design phase — plan proposed in `docs/PLAN.md` (ADRs in
+  `docs/adr/`), awaiting user confirmation before implementation.
