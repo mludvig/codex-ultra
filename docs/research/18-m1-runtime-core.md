@@ -8,7 +8,7 @@ Implementation round, 2026-11-14. This covers milestone M1 of `docs/PLAN.md`.
 |---|---|
 | `runtime/cxu.js` | The runtime the PLAN §3.1 bootstrap cell loads: `agent`/`parallel`/`pipeline`/`phase`/`log`, CC cache keys, the journal, names and adoption (ADR 0004), the poller, absent-child follow-up and re-spawn (ADR 0005), statuses, the heartbeat clock and pause (ADR 0010), the state dir (ADR 0011), the self-check, `brief`, `cancel`. |
 | `test/unit/fake.mjs` | A fake `tools` object whose children are timers. `exec_command` runs real bash with SIGPIPE ignored, and it rejects a forced `rm` the way Codex escalates it (findings 1 and 2). |
-| `test/unit/{keys,run,adopt}.test.mjs` | 28 tests: cache keys against the CC reference, failure/repair/resume, caps, statuses, the faked 1 h `Date.now()` jump, adoption, cancel. |
+| `test/unit/{keys,run,adopt}.test.mjs` | 29 tests: cache keys against the CC reference, auth strings, failure/repair/resume, the staged append, caps, statuses, the faked 1 h `Date.now()` jump, adoption, cancel. |
 | `test/live/m1_live.py` | Live checks in real Codex cells (stdio app-server, mock model for root and children). |
 | `tools/mock_responses.py` | Adds `http_error()` replies and logs each request's tool list. |
 | `experiments/m1-live/` | The probes behind findings 1-3: `probe_rm.py`, `probe_sig.py`, `probe_read.py`, `neg_rm.mjs`. |
