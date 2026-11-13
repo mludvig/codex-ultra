@@ -1,7 +1,8 @@
 """Loopback mock of the OpenAI Responses API (SSE) that plays the model from a script.
 
 The script is a function (request_json, raw_body_text) -> (role_label, reply), where reply is
-msg(text), custom(js) for an exec cell, or func(name, args) for a direct function call.
+msg(text), custom(js) for an exec cell, func(name, args) for a direct function call, or
+http_error(status, body).
 Every request is logged to LOGDIR/req-NNN-<role>.json. Used by surface_check.py: it tests Codex
 mechanics (tools, hooks, rollouts, sandbox) and says nothing about model behaviour.
 """
@@ -22,6 +23,11 @@ def custom(js, name='exec'):
 
 def func(name, args):
     return [{'type': 'function_call', 'name': name, 'arguments': json.dumps(args)}]
+
+
+def http_error(status, body):
+    """An HTTP error reply instead of a stream (e.g. a 401 for the auth-path probes)."""
+    return {'http_status': status, 'body': body}
 
 
 def tool_outputs(req):
@@ -71,6 +77,15 @@ class MockModel:
             role, items = self.script(req, raw)
         except Exception as e:  # a script bug must not hang the turn
             role, items = 'script-error', msg(f'MOCK-SCRIPT-ERROR {e!r}')
+        if isinstance(items, dict):  # http_error()
+            self._log(n, h, role, req)
+            out = json.dumps(items['body']).encode()
+            h.send_response(items['http_status'])
+            h.send_header('Content-Type', 'application/json')
+            h.send_header('Content-Length', str(len(out)))
+            h.end_headers()
+            h.wfile.write(out)
+            return
         rid = f'r{n}'
         events = [{'type': 'response.created', 'response': {'id': rid}}]
         for i, it in enumerate(items):
@@ -83,12 +98,15 @@ class MockModel:
         events.append({'type': 'response.completed', 'response': {'id': rid, 'usage': {
             'input_tokens': 10, 'input_tokens_details': None, 'output_tokens': 5,
             'output_tokens_details': None, 'total_tokens': 15}}})
-        tools = [t.get('name') or t.get('type') for t in req.get('tools') or [] if isinstance(t, dict)]
-        with self.lock, open(os.path.join(self.logdir, f'req-{n:03d}-{role}.json'), 'w') as f:
-            json.dump({'path': h.path, 'role': role, 'tools': tools, 'req': req}, f)
+        self._log(n, h, role, req)
         out = ''.join(f'event: {e["type"]}\ndata: {json.dumps(e)}\n\n' for e in events).encode()
         h.send_response(200)
         h.send_header('Content-Type', 'text/event-stream')
         h.send_header('Content-Length', str(len(out)))
         h.end_headers()
         h.wfile.write(out)
+
+    def _log(self, n, h, role, req):
+        tools = [t.get('name') or t.get('type') for t in req.get('tools') or [] if isinstance(t, dict)]
+        with self.lock, open(os.path.join(self.logdir, f'req-{n:03d}-{role}.json'), 'w') as f:
+            json.dump({'path': h.path, 'role': role, 'tools': tools, 'req': req}, f)

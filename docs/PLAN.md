@@ -118,10 +118,18 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 - Keys use CC semantics, `v2:sha256(prev\0prompt\0canonical(opts))`, and the first miss disables
   lookups. Cached 5/5 [verified-experiment 15 P1d].
 - Re-entry reconciles in the ADR 0004 order: file and running are verified live
-  [verified-experiment 15 P2]; all five paths pass offline 5/5.
+  [verified-experiment 15 P2]; all five paths pass offline 5/5. With `cxu.js` on all three
+  versions: Esc adopts `running` and SIGTERM + `thread/resume` adopts `followup-absent`, 0
+  duplicates, 9/9 each [verified-experiment 18].
 - A `main()` call without `runId` auto-adopts the thread's unfinished run via
   `threads/<CODEX_THREAD_ID>.json` (a nested shell in the root cell sees the root's thread id,
   [verified-experiment A X4; plan critique on 0.168.0; n=2]).
+
+**Shell commands** (report 18).
+- Never a forced `rm`: Codex escalates `rm -f`/`rm -rf` for approval, even after `&&` or `;`.
+  Use `rmCmd()` (plain `rm`).
+- Commands run with SIGPIPE ignored, so no pipe may have a reader that exits before its writer.
+- stderr is merged into the output in no stable order; reads are framed.
 
 **Status and budget.**
 - ADR 0010 statuses. Timeouts use the poll-tick heartbeat: cells have no `performance` global.
@@ -208,7 +216,7 @@ held-out set), 100% of substantive turns (16; toy repo, n=50).
 | Turn ends while the cell is alive | Nested calls stall (09); the Stop guard blocks once | [inferred] |
 | Compaction | FULL re-injected; state on disk | [verified-experiment 16 13/13] |
 | Host suspend | Poll-tick heartbeat: each tick adds at most 30 s | failure [verified-experiment 16]; no `performance` global [verified-source, plan critique]; fix [inferred] (M1 unit test) |
-| Credential expiry | Children error and the runtime writes `paused`. The root's own next request fails too, so the user sees it after re-auth via the resume line or `ultra status`; resume by `runId` | [inferred]; auth-error strings unverified (M1) |
+| Credential expiry | Children error and the runtime writes `paused`. The root's own next request fails too, so the user sees it after re-auth via the resume line or `ultra status`; resume by `runId` | child 401 → `paused`, root 401 → turn `failed` [verified-experiment 18, mock]; Bedrock missing/invalid-credential strings match `AUTH_RE` [verified-experiment 18]; a real expiry untested |
 | Guardian breaker on a child | The child is interrupted, not the root: one CONTINUE follow-up, then `degraded` | [verified-experiment 15 P3 4/4]; [verified-source ext/guardian-reviewer/src/review.rs:224] |
 | Over-trigger | 3% of borderline turns (2/72; CI 1-10%); 2-9x tokens | [verified-experiment 16 E4] |
 | Plugin update or untrusted hooks | Mode silently off, model may role-play; doctor detects it; re-trust with `t`. Runtime-only updates need no re-trust | [verified-experiment 12 E9] |
@@ -285,7 +293,7 @@ Verify: a diff against the pre-install backup shows only the user's own edits.
 
 **Offline contract tests** (no model, every change):
 
-- **`node --test test/unit`** ports the 20+5 prototype checks and adds:
+- **`node --test 'test/unit/*.test.mjs'`** ports the 20+5 prototype checks and adds:
   - a status matrix (7/7 failed agents never give `completed`);
   - a simulated suspend gap;
   - auth error → `paused`;
@@ -364,7 +372,7 @@ after the real-home install is a planning choice: the mode stays off by default 
 | M | Deliverable | Verify | Consent |
 |---|---|---|---|
 | **M0** | `surface_check.py`; scratch harness (`mkhome.py`, stdio driver, socket-hash assert) | `python3 -I tools/surface_check.py --bin ~/.local/bin/codex --bin …/0.168.0-…/bin/codex` all PASS, including the nested-call hook names and payloads (`Bash` `{command}`, `collaborationspawn_agent`), the SubagentStop fields, `CommandExecution` records in child rollouts, no `performance` global (all seen once on 0.168.0 by the plan critique), and the `collaboration` namespace present under the managed block (without `enabled = true` a model with no catalog `multi_agent_version` got `multi_agent_v1`, plan critique); results recorded in `docs/research/` | no |
-| **M1** | `cxu.js` core: API, journal, names, adopt, poller, statuses, monotonic time, pause, self-check (no gate) | `node --test test/unit` green, including a heartbeat test with a faked `Date.now()` jump; live Esc → adopt with 0 duplicates, n=3; SIGTERM → resume reuses lanes, n=3; a 12-child fan-out completes | no |
+| **M1** | `cxu.js` core: API, journal, names, adopt, poller, statuses, monotonic time, pause, self-check (no gate) | `node --test 'test/unit/*.test.mjs'` green, including a heartbeat test with a faked `Date.now()` jump; live Esc → adopt with 0 duplicates, n=3; SIGTERM → resume reuses lanes, n=3; a 12-child fan-out completes | no |
 | **M2** | Plugin and hook (SessionStart, UPS, SubagentStart, lever B plus the root rule, Stop guard); FULL with 3 edits; `cxu_admin --home <scratch>` | `pytest test/contract` green; toggles at usage 0/0; steer ≥4/5; compaction n≥3; over-trigger ≤10% / substantive ≥95%; 0 grandchildren; plugin trust hashes valid on 0.168.0; mid-run `ultra status` shows phase and counts; agentmemory stand-in PostToolUse calls counted per run. **Smallest useful product:** `CODEX_HOME=<scratch> codex` | no |
 | **M3** | Eval harness plus **pilot** S vs U, class 1, 6 tasks × 2 reps | solo recall <70%; U−S delta and CI recorded; continue/rethink decision written down | no |
 | **M4** | Discipline layer: claims, audit, scout, Gate, critic, ledger, `report.md` | planted false "tests pass" refuted or downgraded ≥9/10; planted wrong quote fails 10/10; a claim whose command ran inside an exec cell passes the audit; 0-command verifier `inconclusive`; UNGATED stamp | no |

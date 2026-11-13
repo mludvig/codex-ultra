@@ -1,0 +1,51 @@
+== 0.167.1 rm
+plain     ran exit=0                                                                                                       | rm /tmp/cxu-scr
+force     threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -f /tmp/cxu-
+rf        threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -rf /tmp/cxu
+dashdash  ran exit=0                                                                                                       | rm -- /tmp/cxu-
+cat_rm    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+cat_rmf   threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | cat /tmp/cxu-sc
+unlink    ran exit=0                                                                                                       | unlink /tmp/cxu
+mv_f      ran exit=0                                                                                                       | mv -f /tmp/cxu-
+semi_rmf  threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | true; rm -f /tm
+cat_mv    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_rm  ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_missing ran exit=0                                                                                                       | { [ ! -e /t
+files left: ['a', 'b', 'dd', 'x2', 'x5', 'x7b', 'x8', 'x9b']
+reviewer requests: 12
+== 0.167.1 sig
+{"chunk_id":"b02e3c","wall_time_seconds":0.000019069,"exit_code":0,"original_token_count":28,"output":"SigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\ntrap -- '' SIGPIPE\nyes: standard output: Broken pipe\ny\ny\nrc=0\n"}
+== 0.167.2 rm
+plain     ran exit=0                                                                                                       | rm /tmp/cxu-scr
+force     threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -f /tmp/cxu-
+rf        threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -rf /tmp/cxu
+dashdash  ran exit=0                                                                                                       | rm -- /tmp/cxu-
+cat_rm    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+cat_rmf   threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | cat /tmp/cxu-sc
+unlink    ran exit=0                                                                                                       | unlink /tmp/cxu
+mv_f      ran exit=0                                                                                                       | mv -f /tmp/cxu-
+semi_rmf  threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | true; rm -f /tm
+cat_mv    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_rm  ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_missing ran exit=0                                                                                                       | { [ ! -e /t
+files left: ['a', 'b', 'dd', 'x2', 'x5', 'x7b', 'x8', 'x9b']
+reviewer requests: 12
+== 0.167.2 sig
+{"chunk_id":"a49d4c","wall_time_seconds":0.000016846,"exit_code":0,"original_token_count":28,"output":"SigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\ntrap -- '' SIGPIPE\nyes: standard output: Broken pipe\ny\ny\nrc=0\n"}
+== 0.168.0 rm
+plain     ran exit=0                                                                                                       | rm /tmp/cxu-scr
+force     threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -f /tmp/cxu-
+rf        threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | rm -rf /tmp/cxu
+dashdash  ran exit=0                                                                                                       | rm -- /tmp/cxu-
+cat_rm    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+cat_rmf   threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | cat /tmp/cxu-sc
+unlink    ran exit=0                                                                                                       | unlink /tmp/cxu
+mv_f      ran exit=0                                                                                                       | mv -f /tmp/cxu-
+semi_rmf  threw: exec_command failed: CreateProcess { message: "Rejected(\"Automatic approval review failed: guardian      | true; rm -f /tm
+cat_mv    ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_rm  ran exit=0                                                                                                       | cat /tmp/cxu-sc
+guard_missing ran exit=0                                                                                                       | { [ ! -e /t
+files left: ['a', 'b', 'dd', 'x2', 'x5', 'x7b', 'x8', 'x9b']
+reviewer requests: 12
+== 0.168.0 sig
+{"chunk_id":"0aa476","wall_time_seconds":0.000018306,"exit_code":0,"original_token_count":28,"output":"SigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\ntrap -- '' SIGPIPE\ny\nyyes: standard output: Broken pipe\n\nrc=0\n"}

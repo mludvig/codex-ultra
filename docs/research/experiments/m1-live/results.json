@@ -1,0 +1,2201 @@
+{
+ "codex-cli 0.167.1": {
+  "checks": {
+   "exit.codes": [
+    true,
+    "exit codes [3, 0]; output ['out\\nerr\\n', '']; keys ['chunk_id', 'exit_code', 'original_token_count', 'output', 'wall_time_seconds']"
+   ],
+   "big.read": [
+    true,
+    "bytes=570002 got={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'} want={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'}"
+   ],
+   "fan.results": [
+    true,
+    "status=completed results=12/12 turn=completed wall=9.9s"
+   ],
+   "fan.cap": [
+    true,
+    "runtime maxActive=8 observed overlap=8 (cap 8)"
+   ],
+   "fan.spawns": [
+    true,
+    "12 spawns, 12 distinct"
+   ],
+   "esc#1.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#1.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#2.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#2.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#3.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#3.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "sig#1.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#1.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#2.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#2.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#3.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#3.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "auth.child": [
+    true,
+    "status=paused halt=['halt: paused: [agent 1] auth error: unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:44879/v1/responses'] failures=[]"
+   ],
+   "auth.root": [
+    true,
+    "turn=failed error={'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:44879/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None} notes=[{'error': {'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:44879/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None}, 'willRetry': False, 'threadId': '01a1d6ae-ae16-7431-aa07-6d116902ac1e', 'turnId': '01a1d6ae-ae25-7c11-a8bd-18d5fa8d1165'}]"
+   ],
+   "noapproval": [
+    true,
+    "0 escalated: []"
+   ]
+  },
+  "detail": {
+   "_fan": {
+    "brief": {
+     "runId": "wf_mwfgb1qungg4",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 12,
+      "ok": 12,
+      "failed": 0,
+      "cached": 0,
+      "live": 12,
+      "adopted": 0,
+      "adoptVia": {},
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 12,
+      "noFile": 0,
+      "maxActive": 8
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgb1qungg4/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgb1qungg4/result.json",
+     "result": "[\"R(fan 0 SLEEP=3)\",\"R(fan 1 SLEEP=3)\",\"R(fan 2 SLEEP=3)\",\"R(fan 3 SLEEP=3)\",\"R(fan 4 SLEEP=3)\",\"R(fan 5 SLEEP=3)\",\"R(fan 6 SLEEP=3)\",\"R(fan 7 SLEEP=3)\",\"R(fan 8 SLEEP=3)\",\"R(fan 9 SLEEP=3)\",\"R(fan 10 SLEEP=3)\",\"R(fan 11 SLEEP=3)\"]"
+    }
+   },
+   "_esc#1": {
+    "brief": {
+     "runId": "wf_mwfgb9dx92wq",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgb9dx92wq/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgb9dx92wq/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_e9f482_1",
+      "name": "e2_sleep_5_e9f482_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_4c248f_1",
+      "name": "e3_sleep_5_4c248f_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_5488de_1",
+      "name": "e4_sleep_12_5488de_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_8ceee7_1",
+      "name": "e5_sleep_12_8ceee7_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#2": {
+    "brief": {
+     "runId": "wf_mwfgbkohwtp7",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgbkohwtp7/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgbkohwtp7/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_d165b8_1",
+      "name": "e3_sleep_5_d165b8_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_62bf27_1",
+      "name": "e2_sleep_5_62bf27_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_6a69aa_1",
+      "name": "e4_sleep_12_6a69aa_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_a1e333_1",
+      "name": "e5_sleep_12_a1e333_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#3": {
+    "brief": {
+     "runId": "wf_mwfgbvuuj3t2",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgbvuuj3t2/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgbvuuj3t2/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_d5f238_1",
+      "name": "e3_sleep_5_d5f238_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_3c419e_1",
+      "name": "e2_sleep_5_3c419e_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_dea2c8_1",
+      "name": "e5_sleep_12_dea2c8_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_ac6d77_1",
+      "name": "e4_sleep_12_ac6d77_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "result",
+     "adopted",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#1": {
+    "brief": {
+     "runId": "wf_mwfgc6txy0ve",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgc6txy0ve/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgc6txy0ve/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_fd1b47_1",
+      "name": "s3_sleep_12_fd1b47_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_8e5861_1",
+      "name": "s4_sleep_12_8e5861_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_7a7530_1",
+      "name": "s5_sleep_12_7a7530_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#2": {
+    "brief": {
+     "runId": "wf_mwfgckcsfvdk",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgckcsfvdk/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgckcsfvdk/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_0c4dfb_1",
+      "name": "s3_sleep_12_0c4dfb_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_70794a_1",
+      "name": "s4_sleep_12_70794a_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_c0f3e8_1",
+      "name": "s5_sleep_12_c0f3e8_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#3": {
+    "brief": {
+     "runId": "wf_mwfgcy1zn5jz",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgcy1zn5jz/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/7c244c506178/runs/w_4e70c250/wf_mwfgcy1zn5jz/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_20d136_1",
+      "name": "s4_sleep_12_20d136_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_6f2400_1",
+      "name": "s3_sleep_12_6f2400_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_a9fd5e_1",
+      "name": "s5_sleep_12_a9fd5e_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_bedrock": {
+    "noprofile": {
+     "rc": 1,
+     "secs": 6.7,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+       }
+      }
+     ]
+    },
+    "badkeys": {
+     "rc": 1,
+     "secs": 14.1,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 780c3c04-0943-4499-86e0-583714acee89)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 40dc8f20-bcd7-4107-9374-1127ae0e52c1)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: f0397843-080c-4934-8706-d9585534d2b5)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: fbfa6be0-e636-4545-9b1c-7757e33ddd30)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 188d0b2b-ad73-4880-abcf-6b17a7d3289b)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 850f14e2-9200-40db-a3c0-cb9cfe9b4807"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 850f14e2-9200-40db-a3c0-cb9cfe9b4807"
+       }
+      }
+     ]
+    },
+    "badtoken": {
+     "rc": 1,
+     "secs": 13.7,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 2b0a43c8-416b-4bf5-8b13-45f91defd2a1)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: e3e4cfe6-8895-43f8-9a14-9f268e6537bf)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 997b2e53-314f-4774-919b-dbf86135cb87)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 3471ad25-0685-46cb-a4e4-51a053b50db8)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 752387de-3efe-4395-ab47-e1b3c4c8a704)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 080a6c2e-bfe1-43c1-92ab-f0b6e3ba8e01"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 080a6c2e-bfe1-43c1-92ab-f0b6e3ba8e01"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "codex-cli 0.167.2": {
+  "checks": {
+   "exit.codes": [
+    true,
+    "exit codes [3, 0]; output ['out\\nerr\\n', '']; keys ['chunk_id', 'exit_code', 'original_token_count', 'output', 'wall_time_seconds']"
+   ],
+   "big.read": [
+    true,
+    "bytes=570002 got={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'} want={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'}"
+   ],
+   "fan.results": [
+    true,
+    "status=completed results=12/12 turn=completed wall=9.9s"
+   ],
+   "fan.cap": [
+    true,
+    "runtime maxActive=8 observed overlap=8 (cap 8)"
+   ],
+   "fan.spawns": [
+    true,
+    "12 spawns, 12 distinct"
+   ],
+   "esc#1.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#1.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#2.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#2.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#3.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#3.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "sig#1.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#1.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#2.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#2.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#3.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#3.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "auth.child": [
+    true,
+    "status=paused halt=['halt: paused: [agent 1] auth error: unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:46165/v1/responses'] failures=[]"
+   ],
+   "auth.root": [
+    true,
+    "turn=failed error={'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:46165/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None} notes=[{'error': {'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:46165/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None}, 'willRetry': False, 'threadId': '01a1d6b0-f9a3-79c0-b00b-a6d41281c138', 'turnId': '01a1d6b0-f9b4-7fd1-81b9-962d0d6df0db'}]"
+   ],
+   "noapproval": [
+    true,
+    "0 escalated: []"
+   ]
+  },
+  "detail": {
+   "_fan": {
+    "brief": {
+     "runId": "wf_mwfge8gmt9on",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 12,
+      "ok": 12,
+      "failed": 0,
+      "cached": 0,
+      "live": 12,
+      "adopted": 0,
+      "adoptVia": {},
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 12,
+      "noFile": 0,
+      "maxActive": 8
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfge8gmt9on/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfge8gmt9on/result.json",
+     "result": "[\"R(fan 0 SLEEP=3)\",\"R(fan 1 SLEEP=3)\",\"R(fan 2 SLEEP=3)\",\"R(fan 3 SLEEP=3)\",\"R(fan 4 SLEEP=3)\",\"R(fan 5 SLEEP=3)\",\"R(fan 6 SLEEP=3)\",\"R(fan 7 SLEEP=3)\",\"R(fan 8 SLEEP=3)\",\"R(fan 9 SLEEP=3)\",\"R(fan 10 SLEEP=3)\",\"R(fan 11 SLEEP=3)\"]"
+    }
+   },
+   "_esc#1": {
+    "brief": {
+     "runId": "wf_mwfgeg2zd8yi",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgeg2zd8yi/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgeg2zd8yi/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_3801ff_1",
+      "name": "e2_sleep_5_3801ff_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_37d6e8_1",
+      "name": "e3_sleep_5_37d6e8_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_881eb9_1",
+      "name": "e4_sleep_12_881eb9_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_fe2021_1",
+      "name": "e5_sleep_12_fe2021_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#2": {
+    "brief": {
+     "runId": "wf_mwfgerdnewqg",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgerdnewqg/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgerdnewqg/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_d281b8_1",
+      "name": "e3_sleep_5_d281b8_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_5423ef_1",
+      "name": "e2_sleep_5_5423ef_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_3a3507_1",
+      "name": "e4_sleep_12_3a3507_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_681846_1",
+      "name": "e5_sleep_12_681846_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#3": {
+    "brief": {
+     "runId": "wf_mwfgf2s28kye",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgf2s28kye/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgf2s28kye/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_4b22f6_1",
+      "name": "e2_sleep_5_4b22f6_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_a7c5ae_1",
+      "name": "e3_sleep_5_a7c5ae_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_f4631e_1",
+      "name": "e5_sleep_12_f4631e_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_cff9ac_1",
+      "name": "e4_sleep_12_cff9ac_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#1": {
+    "brief": {
+     "runId": "wf_mwfgfecai1ln",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgfecai1ln/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgfecai1ln/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_cd890c_1",
+      "name": "s3_sleep_12_cd890c_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_ac00f3_1",
+      "name": "s5_sleep_12_ac00f3_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_37777e_1",
+      "name": "s4_sleep_12_37777e_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#2": {
+    "brief": {
+     "runId": "wf_mwfgfsbv810q",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgfsbv810q/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgfsbv810q/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_d267d8_1",
+      "name": "s3_sleep_12_d267d8_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_2f835c_1",
+      "name": "s5_sleep_12_2f835c_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_ba1fcc_1",
+      "name": "s4_sleep_12_ba1fcc_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#3": {
+    "brief": {
+     "runId": "wf_mwfgg65kodv4",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgg65kodv4/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/139a4a18974f/runs/w_4461811d/wf_mwfgg65kodv4/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_5932e6_1",
+      "name": "s5_sleep_12_5932e6_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_96e4b1_1",
+      "name": "s4_sleep_12_96e4b1_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_a7c95c_1",
+      "name": "s3_sleep_12_a7c95c_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_bedrock": {
+    "noprofile": {
+     "rc": 1,
+     "secs": 6.7,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+       }
+      }
+     ]
+    },
+    "badkeys": {
+     "rc": 1,
+     "secs": 14.0,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: bd3d59c5-7ee7-45f6-a63d-2380205f403f)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 413df80f-befb-47a3-a250-4e5a0f9f43e3)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 4e5cca24-415f-4cba-99f8-b996e8cbdfc6)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: dd45b42f-4cc7-4b41-b74d-a554cabcc80f)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: ce85544c-e50f-479b-b382-77bf9d3374c1)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 7533dcc7-4e5c-4614-8d93-e4415606c23d"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 7533dcc7-4e5c-4614-8d93-e4415606c23d"
+       }
+      }
+     ]
+    },
+    "badtoken": {
+     "rc": 1,
+     "secs": 13.5,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: bf7a39cc-1120-40ee-b3a7-a7abcad75327)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: bed3867a-ca9c-4027-9dd1-a78693d9c76b)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 0724cd8c-f03f-498f-88f5-81ba0c19d953)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 341913de-c661-4993-9ff3-9c0893b8c06d)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: dacf84bd-5ecc-4a76-b717-1de41b57d465)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 53076d44-ae30-4e09-82bb-5217849cf7d7"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 53076d44-ae30-4e09-82bb-5217849cf7d7"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "codex-cli 0.168.0": {
+  "checks": {
+   "exit.codes": [
+    true,
+    "exit codes [3, 0]; output ['err\\nout\\n', '']; keys ['chunk_id', 'exit_code', 'original_token_count', 'output', 'wall_time_seconds']"
+   ],
+   "big.read": [
+    true,
+    "bytes=570002 got={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'} want={'len': 370002, 'sha': '726638c73fd38f999d4045b83536898c9d537f6823352541674020af9d3ebd13'}"
+   ],
+   "fan.results": [
+    true,
+    "status=completed results=12/12 turn=completed wall=10.2s"
+   ],
+   "fan.cap": [
+    true,
+    "runtime maxActive=8 observed overlap=8 (cap 8)"
+   ],
+   "fan.spawns": [
+    true,
+    "12 spawns, 12 distinct"
+   ],
+   "esc#1.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#1.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#2.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#2.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "esc#3.adopt": [
+    true,
+    "turn1=interrupted status=completed same run=True adoptVia={'running': 4} cached=2"
+   ],
+   "esc#3.nodup": [
+    true,
+    "6 spawns (6 distinct), result records 6 (6 keys); journal at Esc: 6 started, 2 results; child requests after Esc 4"
+   ],
+   "sig#1.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#1.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#2.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#2.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "sig#3.resume": [
+    true,
+    "server rc=0 resumed=True status=completed cached=3 adoptVia={'followup-absent': 3} respawned=0"
+   ],
+   "sig#3.names": [
+    true,
+    "spawns=6 (6 lanes) n>1 names=[]; journal at kill: 3 results; cells re-run in the same thread after resume: 3"
+   ],
+   "auth.child": [
+    true,
+    "status=paused halt=['halt: paused: [agent 1] auth error: unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:45791/v1/responses'] failures=[]"
+   ],
+   "auth.root": [
+    true,
+    "turn=failed error={'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:45791/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None} notes=[{'error': {'message': 'unexpected status 401 Unauthorized: Incorrect API key provided: cxu-mock, url: http://127.0.0.1:45791/v1/responses', 'codexErrorInfo': {'httpConnectionFailed': {'httpStatusCode': 401}}, 'additionalDetails': None, 'misalignment': None}, 'willRetry': False, 'threadId': '01a1d6b3-45e3-7f42-bd94-168baa9e0553', 'turnId': '01a1d6b3-45f3-72e2-9516-2662774f81ec'}]"
+   ],
+   "noapproval": [
+    true,
+    "0 escalated: []"
+   ]
+  },
+  "detail": {
+   "_fan": {
+    "brief": {
+     "runId": "wf_mwfghg33spth",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 12,
+      "ok": 12,
+      "failed": 0,
+      "cached": 0,
+      "live": 12,
+      "adopted": 0,
+      "adoptVia": {},
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 12,
+      "noFile": 0,
+      "maxActive": 8
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfghg33spth/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfghg33spth/result.json",
+     "result": "[\"R(fan 0 SLEEP=3)\",\"R(fan 1 SLEEP=3)\",\"R(fan 2 SLEEP=3)\",\"R(fan 3 SLEEP=3)\",\"R(fan 4 SLEEP=3)\",\"R(fan 5 SLEEP=3)\",\"R(fan 6 SLEEP=3)\",\"R(fan 7 SLEEP=3)\",\"R(fan 8 SLEEP=3)\",\"R(fan 9 SLEEP=3)\",\"R(fan 10 SLEEP=3)\",\"R(fan 11 SLEEP=3)\"]"
+    }
+   },
+   "_esc#1": {
+    "brief": {
+     "runId": "wf_mwfgho12ybcc",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgho12ybcc/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgho12ybcc/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_c66915_1",
+      "name": "e2_sleep_5_c66915_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_af76ae_1",
+      "name": "e3_sleep_5_af76ae_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_1b2066_1",
+      "name": "e5_sleep_12_1b2066_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_b64ddd_1",
+      "name": "e4_sleep_12_b64ddd_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#2": {
+    "brief": {
+     "runId": "wf_mwfghzahb7lo",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfghzahb7lo/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfghzahb7lo/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_9622e9_1",
+      "name": "e2_sleep_5_9622e9_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_4eda0e_1",
+      "name": "e3_sleep_5_4eda0e_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_f8794f_1",
+      "name": "e5_sleep_12_f8794f_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_c2e1f7_1",
+      "name": "e4_sleep_12_c2e1f7_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_esc#3": {
+    "brief": {
+     "runId": "wf_mwfgiaj3opmn",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 2,
+      "live": 0,
+      "adopted": 4,
+      "adoptVia": {
+       "running": 4
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 4,
+      "noFile": 0,
+      "maxActive": 4
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgiaj3opmn/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgiaj3opmn/result.json",
+     "result": "[\"R(e0 SLEEP=1)\",\"R(e1 SLEEP=1)\",\"R(e2 SLEEP=5)\",\"R(e3 SLEEP=5)\",\"R(e4 SLEEP=12)\",\"R(e5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:e006fa492ad3936b36b0932530e2bb25283ed5ef76a4bca64eafd6798c1f0942",
+      "agentId": "/root/e2_sleep_5_83cc58_1",
+      "name": "e2_sleep_5_83cc58_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:f63857e37abc690046a1a63b4674ac835ed7b84cd93fe4be23b76e383684c960",
+      "agentId": "/root/e3_sleep_5_97a84c_1",
+      "name": "e3_sleep_5_97a84c_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:358177b7804f409aeebc45b24d2c168a87eb79f8f4b267b03247d518051cd294",
+      "agentId": "/root/e4_sleep_12_3075dd_1",
+      "name": "e4_sleep_12_3075dd_1",
+      "n": 1,
+      "via": "running"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:02473d9ad8167f75ef5f10a1f377a70a32a7385d72b834e216757833e2ddb7c2",
+      "agentId": "/root/e5_sleep_12_50f6cb_1",
+      "name": "e5_sleep_12_50f6cb_1",
+      "n": 1,
+      "via": "running"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#1": {
+    "brief": {
+     "runId": "wf_mwfgim0slbqi",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgim0slbqi/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgim0slbqi/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_5199d6_1",
+      "name": "s3_sleep_12_5199d6_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_77b59d_1",
+      "name": "s4_sleep_12_77b59d_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_7b12fb_1",
+      "name": "s5_sleep_12_7b12fb_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#2": {
+    "brief": {
+     "runId": "wf_mwfgizjxp6g6",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgizjxp6g6/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgizjxp6g6/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_fe5fbc_1",
+      "name": "s4_sleep_12_fe5fbc_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_80479e_1",
+      "name": "s3_sleep_12_80479e_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_7205b3_1",
+      "name": "s5_sleep_12_7205b3_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_sig#3": {
+    "brief": {
+     "runId": "wf_mwfgjecuttdu",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 6,
+      "ok": 6,
+      "failed": 0,
+      "cached": 3,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "followup-absent": 3
+      },
+      "followups": 3,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [
+      "adopted this thread's unfinished run (thread:running)"
+     ],
+     "reportPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgjecuttdu/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/928a09b71a3b/runs/w_586a8178/wf_mwfgjecuttdu/result.json",
+     "result": "[\"R(s0 SLEEP=1)\",\"R(s1 SLEEP=1)\",\"R(s2 SLEEP=1)\",\"R(s3 SLEEP=12)\",\"R(s4 SLEEP=12)\",\"R(s5 SLEEP=12)\"]"
+    },
+    "adopted": [
+     {
+      "type": "adopted",
+      "key": "v2:c9e7c3487c29a873dc82d6a63c4e8c0f7382ac3429f20c2bf88bfaa8c8f7628c",
+      "agentId": "/root/s3_sleep_12_53e161_1",
+      "name": "s3_sleep_12_53e161_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:67cd2765136f71b542a8d953da73a10b4f154124670511ae557dd8a8b068cec7",
+      "agentId": "/root/s4_sleep_12_5c02c5_1",
+      "name": "s4_sleep_12_5c02c5_1",
+      "n": 1,
+      "via": "followup-absent"
+     },
+     {
+      "type": "adopted",
+      "key": "v2:06c293831c01988f8618018a047070dcc94f3cd29009986a1298148b82500a10",
+      "agentId": "/root/s5_sleep_12_01e921_1",
+      "name": "s5_sleep_12_01e921_1",
+      "n": 1,
+      "via": "followup-absent"
+     }
+    ],
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "started",
+     "result",
+     "result",
+     "result",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ]
+   },
+   "_bedrock": {
+    "noprofile": {
+     "rc": 1,
+     "secs": 6.6,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled)"
+      },
+      {
+       "type": "error",
+       "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "stream disconnected before completion: failed to load AWS credentials: the credential provider was not enabled"
+       }
+      }
+     ]
+    },
+    "badkeys": {
+     "rc": 1,
+     "secs": 13.8,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 751f562e-8112-48e3-921b-d8306574e1df)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: a339ebc5-022b-4d3c-aa14-52ef0e4dd710)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: b1eb18b6-b861-4c8f-b14d-7de33f4f493f)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 2bb2783a-af51-4f6b-b4a8-7bff12378c01)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: f4637927-54ca-4531-a14b-2765c6210000)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 5f29c076-f90d-4d96-96d4-820f42375df2"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid., url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 5f29c076-f90d-4d96-96d4-820f42375df2"
+       }
+      }
+     ]
+    },
+    "badtoken": {
+     "rc": 1,
+     "secs": 13.7,
+     "events": [
+      {
+       "type": "error",
+       "message": "Reconnecting... 1/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: eab8c7fd-cf64-499b-8313-0b45d143510a)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 2/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: b94a0697-8c31-4642-be5a-7680ed7c618b)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 3/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 67673bba-c696-4db6-91d8-d780c1d2d891)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 4/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 53aee1d7-ab0a-4441-807d-c7727ea0a5db)"
+      },
+      {
+       "type": "error",
+       "message": "Reconnecting... 5/5 (unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: e707ca0e-ac33-4875-954c-798c2dec54c6)"
+      },
+      {
+       "type": "error",
+       "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 4c8aed7e-437e-4943-833a-ba4bd98e29ea"
+      },
+      {
+       "type": "turn.failed",
+       "error": {
+        "message": "unexpected status 401 Unauthorized: The security token included in the request is invalid, url: https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/responses, request id: 4c8aed7e-437e-4943-833a-ba4bd98e29ea"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}
