@@ -1,6 +1,6 @@
 # 0015. Doctor and surface check on every Codex version
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context
@@ -15,7 +15,6 @@
 - the `collaboration__*` names, with the managed `[features.multi_agent_v2] enabled = true` (ADR 0002);
 - hook events and payload fields;
 - the SubagentStop fields and the child rollout's `CommandExecution` records (ADR 0008);
-- the PermissionRequest payload and a hook deny (ADR 0016);
 - feature stages;
 - the trust-hash algorithms;
 - a 0-token `ultra status`.

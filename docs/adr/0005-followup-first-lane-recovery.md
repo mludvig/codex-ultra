@@ -1,6 +1,6 @@
 # 0005. Follow-up first when recovering lost lanes after a restart
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

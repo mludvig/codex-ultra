@@ -1,6 +1,6 @@
 # 0009. A runtime-appended gate around model-authored workflows
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

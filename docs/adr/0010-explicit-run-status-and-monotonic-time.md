@@ -1,6 +1,6 @@
 # 0010. Explicit run status, monotonic time, pause on credentials, no blind respawn
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context
@@ -36,7 +36,7 @@
 
 **Interrupted children.** A child that `list_agents` shows as `interrupted` gets one CONTINUE follow-up telling it to avoid actions that need approval. It is never respawned blindly.
 - A child that is absent after a restart is not covered by this rule; ADR 0005 handles it.
-- The ADR 0016 hook denies before the guardian, so its denials do not feed the breaker (`core/src/tools/approvals.rs:594-618`; `ext/guardian-reviewer/src/review.rs:224`). An interrupted codex-ultra child is therefore mostly a user interrupt or an MCP-elicitation denial.
+- ADR 0016 was rejected, so worker escalations reach the guardian and its denials can trip the breaker on a child (`ext/guardian-reviewer/src/review.rs:224`). That child gets the one CONTINUE follow-up, then `degraded`.
 
 ## Consequences
 A failed run can no longer be presented as a success. After a suspend or a re-auth, resuming means re-running the same cell.

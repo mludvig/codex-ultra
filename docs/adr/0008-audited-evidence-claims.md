@@ -1,6 +1,6 @@
 # 0008. Evidence claims audited against the child's own rollout
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

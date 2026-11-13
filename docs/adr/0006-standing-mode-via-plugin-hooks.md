@@ -1,6 +1,6 @@
 # 0006. Standing mode via plugin hooks, using the report-16 v2 mode text
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

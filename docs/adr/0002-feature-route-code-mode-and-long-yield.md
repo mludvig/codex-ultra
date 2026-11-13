@@ -1,6 +1,6 @@
 # 0002. Enable code mode by the feature route with a config-level long yield
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

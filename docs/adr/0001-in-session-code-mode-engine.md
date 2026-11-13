@@ -1,6 +1,6 @@
 # 0001. In-session code-mode engine for v1; durable host deferred
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

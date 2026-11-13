@@ -1,6 +1,6 @@
 # 0016. Deny sandbox escalation requests from codex-ultra workers
 
-- Status: Proposed (revised by the plan critique, `docs/design/plan-critique.md`)
+- Status: **Rejected** by the user, 2026-11-14. Worker escalations use Codex's normal approval flow; the `rm -rf .git` exposure below is an accepted risk. (Earlier revised by the plan critique, `docs/design/plan-critique.md`.)
 - Date: 2026-11-13
 
 ## Context

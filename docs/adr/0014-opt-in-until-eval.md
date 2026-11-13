@@ -1,6 +1,6 @@
 # 0014. Opt-in by default until a pre-registered eval shows a gain
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context
@@ -19,6 +19,7 @@ It compares three arms: solo, mode UNGATED, and mode gated. It uses ground-truth
 - precision is no more than 5 pp worse.
 
 ## Consequences
+The eval does not gate building features: the implementation loop (M8) is built after M4 regardless (user decision, 2026-11-14).
 Users opt in explicitly. If the hypothesis fails, the mode stays opt-in, and gates that do not pay for themselves are removed.
 
 Alternatives considered:

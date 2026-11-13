@@ -1,6 +1,6 @@
 # 0003. One canonical, versioned runtime installed outside the hashed plugin dir
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

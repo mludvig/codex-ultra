@@ -1,6 +1,6 @@
 # 0013. Plan confirmation requires a new user turn
 
-- Status: Proposed
+- Status: Accepted (2026-11-14)
 - Date: 2026-11-13
 
 ## Context

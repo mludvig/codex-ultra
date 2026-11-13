@@ -1,6 +1,6 @@
 # codex-ultra: implementation plan
 
-Status: **Proposed**, 2026-11-13. Merges design candidates A, B, C and the judges' verdicts: a
+Status: **Accepted**, 2026-11-14 (proposed 2026-11-13; user decisions in §11). Merges design candidates A, B, C and the judges' verdicts: a
 slimmed A with grafts from B and C. Tags: `[verified-experiment]` cites a
 report and section (e.g. `15 P2` = `docs/research/15-*.md`); `[verified-source]` cites a Codex
 rust-v0.167.1 file:line; `[inferred]` has not been verified. Corrections from the plan critique are
@@ -44,7 +44,7 @@ nothing is forked, vendored or executed.
 | D13 | `writes:true` needs a new user turn before `confirmed:true` is accepted | [0013](adr/0013-plan-confirmation-by-user-turn.md) |
 | D14 | Opt-in until a pre-registered eval with an ablation shows a gain | [0014](adr/0014-opt-in-until-eval.md) |
 | D15 | Doctor and surface check per Codex version; the runtime self-checks | [0015](adr/0015-doctor-and-surface-check.md) |
-| D16 | A PermissionRequest hook denies approval (escalation) requests from codex-ultra workers | [0016](adr/0016-worker-escalation-guard.md) |
+| D16 | ~~Worker escalation guard~~ **rejected** by the user (2026-11-14): worker escalations use Codex's normal approval flow | [0016](adr/0016-worker-escalation-guard.md) |
 
 **Code convention:** wherever a decision lands at a specific place in the code, that place carries a
 one-line pointer to its ADR. Examples: `// ADR-0004: adopt order; do not reorder` above `reconcile()`
@@ -60,7 +60,6 @@ user: prompt | steer | "ultra ..."
 |   SessionStart{startup,clear,fork,compact} -> FULL ; {resume} -> dedupe |
 |   UserPromptSubmit -> toggles (0 tok) | ultracode | SPARSE/10 | EXIT   |
 |   PreToolUse[collaborationspawn_agent] -> lever B + root-spawn rule    |
-|   PermissionRequest -> worker escalation guard (ADR 0016)              |
 |   SubagentStart -> CHILD + agents/<id> ; SubagentStop -> claim audit   |
 |   Stop -> unfinished-run guard (once per epoch)                        |
 | root model writes ONE exec cell (no pragma) -> V8 code-mode cell       |
@@ -78,7 +77,7 @@ runtime ~/.local/share/codex-ultra/runtime/<ver>/cxu.js + current     (ADR 0003)
 | Component | Size | Evidence |
 |---|---|---|
 | `runtime/cxu.js`: engine (§3.1), grown from `runtime-adopt.js` (adopt suite 5/5) and `runtime.js` (unit 20/20) | ≤900 LOC | loader/API [verified-experiment 10, 16]; adopt [verified-experiment 15 P2]; Gate [inferred] |
-| `plugin/codex-ultra/hooks/cxu_hook.py`: 7 events (§3.2), grown from report 16's hook | ≤500 LOC | SessionStart/UPS/SubagentStart [verified-experiment 12, 16]; lever B [verified-experiment 15]; audit [verified-experiment C E2 n=1; record type corrected by the plan critique]; escalation guard [verified-experiment plan critique n=2]; Stop guard [inferred] |
+| `plugin/codex-ultra/hooks/cxu_hook.py`: 6 events (§3.2), grown from report 16's hook | ≤500 LOC | SessionStart/UPS/SubagentStart [verified-experiment 12, 16]; lever B [verified-experiment 15]; audit [verified-experiment C E2 n=1; record type corrected by the plan critique]; Stop guard [inferred] |
 | `plugin/codex-ultra/text/{FULL,SPARSE,EXIT,KEYWORD,CHILD}.md` | FULL ≈5 KB | v2 [verified-experiment 16]; edits [inferred] |
 | `tools/cxu_admin.py` `install/trust/doctor/uninstall`: reuses report 12's `hookhash.py`/`plughash.py` | ≤400 LOC | hashes 13/13 [verified-experiment 12]; the `hooks.json` path re-validated on 0.168.0 exec with an untrusted negative control (plan critique); plugin path not |
 | `tools/surface_check.py`: contract probe in a scratch home | ≤300 LOC | new [inferred] |
@@ -154,7 +153,6 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 | UserPromptSubmit | Toggles blocked with a reason (0 tokens). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. Records `lastUserPromptAt`. Skips children, guardian and memory agents | [verified-experiment 12; 14 E-I] |
 | SubagentStart | CHILD text; `agents/<agent_id>` from `session_meta.agent_path` | [verified-experiment 12 E7, C E4 n=1] |
 | PreToolUse [`collaborationspawn_agent`] | ADR 0007 | 0 grandchildren [verified-experiment 15] |
-| PermissionRequest (no matcher) | ADR 0016: deny for codex-ultra children (`agent_id` with an `agents/<id>` record); root and others pass | runs before the guardian and a deny wins [verified-source core/src/tools/approvals.rs:594-618]; payload `{command, description}`, guardian not consulted [verified-experiment plan critique n=2] |
 | SubagentStop (no matcher; `agent_type` is `default`) | ADR 0008 audit against `CommandExecution` records: ≤2 blocks, then `audit/<task>.json` | [verified-source hooks/src/schema.rs:606-624]; fields and records on 0.168.0 [verified-experiment plan critique n=2]; block-and-repair [verified-experiment C E2 n=1] |
 | Stop (root) | ADR 0012 | [verified-source hooks/src/events/stop.rs:270-300]; behaviour [inferred] |
 
@@ -193,7 +191,7 @@ your scratch dir; never launch `codex` (13).
 | 3. Independent adversarial verification | claim text only; `fork_turns:"none"` (runtime and PreToolUse); private scratch; the verdict needs the verifier's own audited evidence; 0 commands or ledger access means inconclusive; every claim logged confirmed/corrected/refuted/unverifiable/inconclusive | how adversarial the verifier is |
 | 4. Completeness critic | mandatory critic; gaps become the next round (≤3); leftover gaps give `incomplete` | critic thoroughness |
 | 5. Re-plan on changed preconditions | refuted scout facts dropped before `fn`; critic `replan` gives `replan-needed`; `writes`: a refuted plan assumption re-runs the planner (≤2) | the model re-authoring `fn`; steers |
-| 6. Safe, isolated experiments | per-agent scratch dirs; PermissionRequest escalation guard; no nested `codex`; lever B; tests only in scratch homes | workers using scratch; root edits |
+| 6. Safe, isolated experiments | per-agent scratch dirs; no nested `codex`; lever B; tests only in scratch homes | workers using scratch; root edits; worker escalations judged by the normal approval flow (user decision, ADR 0016 rejected) |
 | 7. Stay in the loop; confirm the plan | `awaiting_confirmation` plus the new-user-turn check (ADR 0013), from M8 only; steers preempt the cell | until M8, all of it (ADR 0013); ad-hoc root edits; reading a reply as approval |
 
 Whether a turn gets a workflow at all is prose: 3% borderline over-trigger (2/72 pooled; 2/36 on the
@@ -211,14 +209,14 @@ held-out set), 100% of substantive turns (16; toy repo, n=50).
 | Compaction | FULL re-injected; state on disk | [verified-experiment 16 13/13] |
 | Host suspend | Poll-tick heartbeat: each tick adds at most 30 s | failure [verified-experiment 16]; no `performance` global [verified-source, plan critique]; fix [inferred] (M1 unit test) |
 | Credential expiry | Children error and the runtime writes `paused`. The root's own next request fails too, so the user sees it after re-auth via the resume line or `ultra status`; resume by `runId` | [inferred]; auth-error strings unverified (M1) |
-| Guardian breaker on a child | The child is interrupted, not the root: one CONTINUE follow-up, then `degraded`. ADR 0016 hook denials bypass the guardian and do not feed the breaker | [verified-experiment 15 P3 4/4]; [verified-source ext/guardian-reviewer/src/review.rs:224] |
+| Guardian breaker on a child | The child is interrupted, not the root: one CONTINUE follow-up, then `degraded` | [verified-experiment 15 P3 4/4]; [verified-source ext/guardian-reviewer/src/review.rs:224] |
 | Over-trigger | 3% of borderline turns (2/72; CI 1-10%); 2-9x tokens | [verified-experiment 16 E4] |
 | Plugin update or untrusted hooks | Mode silently off, model may role-play; doctor detects it; re-trust with `t`. Runtime-only updates need no re-trust | [verified-experiment 12 E9] |
 | Invalid `hooks.json`; feature-stage change on auto-update | All its hooks disabled (we validate our file); doctor flags the version and self-check fails fast | [verified-experiment 14 E-I, E-H] |
 | Code-mode host OOM | All cells die; payloads on disk, previews ≤2 KB | [inferred from 06] |
 | TUI exit mid-cell | Managed daemon: the turn and cell keep running with no client, the thread unloads 60 s after the turn ends, and `codex resume` shows the result. `--no-daemon`: the TUI hosts the cell, so exit kills it; re-entry adopts as after Esc | [inferred from 11 (TUI kill during a blocking MCP call, n=3+2; unload timer; E14)]; untested with a cell (M6) |
 | Reboot | `/tmp` state lost; start fresh | accepted (ADR 0011) |
-| Destructive worker escalation | Denied by the guard | risk [verified-experiment 13 V3: `rm -rf .git` approved 2/2]; guard [verified-experiment plan critique n=2, mock model] |
+| Destructive worker escalation | Normal approval flow: the guardian or the user decides. **Accepted risk** (user decision, 2026-11-14) | [verified-experiment 13 V3: guardian approved `rm -rf .git` 2/2] |
 
 **Honest statement.**
 - v1 survives steers, Esc, compaction, and updates that drain within grace. Suspend survival is
@@ -261,8 +259,8 @@ in a scratch home.
 
 **Coexistence with agentmemory:**
 - We never touch `~/.codex/hooks.json`. Our hooks come from a separate plugin source (12).
-- The only matcher is PreToolUse `collaborationspawn_agent`. PermissionRequest, SubagentStart/Stop
-  and Stop are matcher-less, filter in code, and fire rarely.
+- The only matcher is PreToolUse `collaborationspawn_agent`. SubagentStart/Stop and Stop are
+  matcher-less, filter in code, and fire rarely.
 - agentmemory's PostToolUse is matcher-less and sync, and a matcher-less PostToolUse fires on nested
   cell calls, `collaborationlist_agents` polls included [verified-experiment plan critique]. The
   adaptive poll bounds it to about 12 per minute; M2 measures the cost with a stand-in.
@@ -306,8 +304,6 @@ Verify: a diff against the pre-install backup shows only the user's own edits.
   - lever B and the root rule;
   - the SubagentStop audit on C E2/E3 rollouts and synthetic fabrications;
   - the Stop guard firing once per epoch;
-  - the escalation guard (PermissionRequest stdin captured by the plan critique: a child is denied,
-    the root passes);
   - `hooks.json` validity;
   - hash calculators against the report-12 fixtures;
   - installer idempotence and refusal;
@@ -329,7 +325,6 @@ Verify: a diff against the pre-install backup shows only the user's own edits.
 | Lever B | 0 grandchildren |
 | SubagentStop fabrication | blocked, then repaired or downgraded, ≥8/10 |
 | Stop guard in a recovery turn | resumed or reported, n≥3 |
-| Escalation | a child's `require_escalated` call is Rejected with the hook message and no guardian request is made; the root's escalation still reaches the guardian |
 
 **Quality eval: an explicit hypothesis, not a known result.**
 
@@ -362,17 +357,21 @@ Ship rules (ADR 0014):
 
 Each milestone ends with its verify step green and ADR comments in its code.
 
+**Order (user decision, 2026-11-14):** M0 → M1 → M2 → M4 → M8 → M6 → M7 → M3 → M5. The eval no
+longer gates features; it decides default-on and which gates stay (ADR 0014). Running the evals
+after the real-home install is a planning choice: the mode stays off by default until M5.
+
 | M | Deliverable | Verify | Consent |
 |---|---|---|---|
-| **M0** | `surface_check.py`; scratch harness (`mkhome.py`, stdio driver, socket-hash assert) | `python3 -I tools/surface_check.py --bin ~/.local/bin/codex --bin …/0.168.0-…/bin/codex` all PASS, including the nested-call hook names and payloads (`Bash` `{command}`, `collaborationspawn_agent`), the PermissionRequest payload and deny, the SubagentStop fields, `CommandExecution` records in child rollouts, no `performance` global (all seen once on 0.168.0 by the plan critique), and the `collaboration` namespace present under the managed block (without `enabled = true` a model with no catalog `multi_agent_version` got `multi_agent_v1`, plan critique); results recorded in `docs/research/` | no |
+| **M0** | `surface_check.py`; scratch harness (`mkhome.py`, stdio driver, socket-hash assert) | `python3 -I tools/surface_check.py --bin ~/.local/bin/codex --bin …/0.168.0-…/bin/codex` all PASS, including the nested-call hook names and payloads (`Bash` `{command}`, `collaborationspawn_agent`), the SubagentStop fields, `CommandExecution` records in child rollouts, no `performance` global (all seen once on 0.168.0 by the plan critique), and the `collaboration` namespace present under the managed block (without `enabled = true` a model with no catalog `multi_agent_version` got `multi_agent_v1`, plan critique); results recorded in `docs/research/` | no |
 | **M1** | `cxu.js` core: API, journal, names, adopt, poller, statuses, monotonic time, pause, self-check (no gate) | `node --test test/unit` green, including a heartbeat test with a faked `Date.now()` jump; live Esc → adopt with 0 duplicates, n=3; SIGTERM → resume reuses lanes, n=3; a 12-child fan-out completes | no |
 | **M2** | Plugin and hook (SessionStart, UPS, SubagentStart, lever B plus the root rule, Stop guard); FULL with 3 edits; `cxu_admin --home <scratch>` | `pytest test/contract` green; toggles at usage 0/0; steer ≥4/5; compaction n≥3; over-trigger ≤10% / substantive ≥95%; 0 grandchildren; plugin trust hashes valid on 0.168.0; mid-run `ultra status` shows phase and counts; agentmemory stand-in PostToolUse calls counted per run. **Smallest useful product:** `CODEX_HOME=<scratch> codex` | no |
 | **M3** | Eval harness plus **pilot** S vs U, class 1, 6 tasks × 2 reps | solo recall <70%; U−S delta and CI recorded; continue/rethink decision written down | no |
-| **M4** | Discipline layer: claims, audit, scout, Gate, critic, ledger, `report.md`, escalation guard | planted false "tests pass" refuted or downgraded ≥9/10; planted wrong quote fails 10/10; a claim whose command ran inside an exec cell passes the audit; 0-command verifier `inconclusive`; UNGATED stamp; §8 escalation test | no |
+| **M4** | Discipline layer: claims, audit, scout, Gate, critic, ledger, `report.md` | planted false "tests pass" refuted or downgraded ≥9/10; planted wrong quote fails 10/10; a claim whose command ran inside an exec cell passes the audit; 0-command verifier `inconclusive`; UNGATED stamp | no |
 | **M5** | Full eval: 3 classes × ≥10 tasks × S/U/G | PREREG metrics with CIs; ship and gate-keep decisions; grade fidelity ≥95%, otherwise add the Stop honesty check | no |
 | **M6** | Durability on 0.168.0+, TUI against a scratch managed daemon | n≥5 each: Esc, SIGTERM at 60 s, Stop guard in a recovery turn, TUI exit; 300 s grace n=2 | no |
 | **M7** | **Real-home install** (§7) | `doctor` green; banner at 0 tokens; one real task; agentmemory still logs; uninstall rehearsed | **YES**: config edit, trust `t`, `~/.local/share`, grace |
-| **M8** | `writes:true`: planner, plan critique, `awaiting_confirmation`, implementers on disjoint files, review. Only if M5 shows value | stops at `awaiting_confirmation`; same-turn `confirmed:true` refused; a new turn reuses the journal; a verifier runs the tests | yes (real repos) |
+| **M8** | `writes:true`: planner, plan critique, `awaiting_confirmation`, implementers on disjoint files, review. Built after M4; not gated by the eval (user decision, 2026-11-14) | stops at `awaiting_confirmation`; same-turn `confirmed:true` refused; a new turn reuses the journal; a verifier runs the tests | yes (real repos) |
 | (v2) | Background host (B's runner plus socket delivery) | only if M5 shows value; n≥3 restart survival | **yes** (sockets) |
 
 ## 10. Risks and open questions
@@ -400,7 +399,9 @@ Each milestone ends with its verify step green and ADR comments in its code.
 
 ## 11. Choices to confirm
 
-Decided here, not given.
+Decided here, not given. **User decisions, 2026-11-14:** item 5 (global block) and item 25 (no
+background mode in v1) confirmed; item 18 changed (normal approval flow); M8 no longer waits for
+the eval (§9). The remaining items were accepted as proposed.
 
 1. **Names:** `codex-ultra`, `cxu.js`, `cxu_hook.py`, `cxu_admin.py`, `surface_check.py`,
    `codex-ultra-local`, marker `<!-- cxu:full v1 -->`.
@@ -422,8 +423,8 @@ Decided here, not given.
 15. **Locations:** state in `/tmp` (lost at reboot); runtime in `~/.local/share/codex-ultra/`.
 16. **UNGATED** only via `discipline:'off'`, which FULL does not mention.
 17. **Root-spawn rule** while the mode is on.
-18. **Escalation guard** (PermissionRequest), which also blocks legitimate escalations, network
-    approvals and approval-needing MCP calls for workers.
+18. **Escalations:** workers use Codex's normal approval flow; no guard (user decision; ADR 0016
+    rejected).
 19. **Isolation:** scratch dirs, not worktrees, in v1.
 20. **API:** CC-like; no unmodified CC scripts, no vm realm.
 21. **FULL:** v2 plus the 3 edits.
@@ -436,7 +437,7 @@ Decided here, not given.
 27. **Cuts:** the Interrupt hook, steer relay, saved workflows, judge panels, role files, and the
     `tools`/`Math`/`Date` shadowing (plan critique: unverified, and a non-deterministic prompt is
     already a safe journal miss).
-28. **Matcher-less** PermissionRequest and SubagentStop, filtered by `agents/<id>`.
+28. **Matcher-less** SubagentStop, filtered by `agents/<id>`.
 29. **Principle 7 is prose-only until M8** (ADR 0013), including in read-only workflows whose children
     can still edit under `workspace-write`.
 30. **`[features.multi_agent_v2] enabled = true`** in the managed block, forcing V2 for every
