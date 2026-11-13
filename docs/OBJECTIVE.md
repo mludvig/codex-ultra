@@ -15,6 +15,12 @@ app-server, goals, etc.).
 - Quality and correctness over cost — **token optimisation is not a priority**.
 - Must self-correct: critique, verify, and loop until a stop condition is met.
 - Should feel like a *mode* (standing opt-in), not a one-off script.
+- **Build our own; prior art is learn-only.** Existing projects (ultracodex,
+  plugin-ultracode, claude-dynamic-workflows-codex, oh-my-codex, …) are 5+ months
+  old and target older Codex. Mine them for lessons and pitfalls, but design
+  fresh around current Codex capabilities (code-mode collab spawning, V2
+  sub-agents, Stop/SubagentStop gating, live TUI injection, goals, …) wherever
+  that supersedes their approaches. (Decided by user, 2026-11-13.)
 
 ## Core reasoning discipline (the mode must embody this)
 

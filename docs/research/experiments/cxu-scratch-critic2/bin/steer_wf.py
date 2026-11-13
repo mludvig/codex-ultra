@@ -1,0 +1,48 @@
+# usage: python3 -I steer_wf.py BIN LABEL TASK WORKDIR_NAME STEER_AT_S   (workflow variant of steer.py on homes/hn)
+# E-G: does a user steer (turn/steer) arriving while a pragma-less exec cell is BLOCKED under a long
+# configured default yield (homes/live: default_exec_yield_time_ms=600000) preempt the cell (yield early)?
+# Arm 'off' disables features.instant_interrupt for the thread. Stdio app-server, scratch home only.
+import json, subprocess, sys, time, os, threading, queue
+C = '/tmp/cxu-scratch-critic2'; H = C + '/homes/hn'
+BIN, LABEL, TASK, WN, AT = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5]); II = 'on'
+W = C + '/w/' + WN
+subprocess.run(['rm', '-rf', W]); subprocess.run(['git', 'clone', '-q', C + '/repo', W], check=True)
+OUT = C + '/runs/steer_' + LABEL; os.makedirs(OUT + '/trace', exist_ok=True)
+env = dict(os.environ, CODEX_HOME=H, CODEX_ROLLOUT_TRACE_ROOT=OUT + '/trace')
+p = subprocess.Popen([BIN, '-c', 'suppress_unstable_features_warning=true', '-c', f'model_catalog_json="{C}/catalogs/cm.json"', 'app-server'], stdin=subprocess.PIPE,
+                     stdout=subprocess.PIPE, stderr=open(OUT + '/stderr.txt', 'w'), text=True, env=env, cwd=W)
+q = queue.Queue(); log = open(OUT + '/rpc.jsonl', 'w')
+def reader():
+    for line in p.stdout:
+        log.write(json.dumps({'t': time.time(), 'm': json.loads(line)}) + '\n'); log.flush(); q.put(json.loads(line))
+    q.put(None)
+threading.Thread(target=reader, daemon=True).start()
+def send(o): p.stdin.write(json.dumps(o) + '\n'); p.stdin.flush()
+def pump(until, want_id=None, want_method=None, want_thread=None):
+    while time.time() < until:
+        try: m = q.get(timeout=0.5)
+        except queue.Empty: continue
+        if m is None: return None
+        if 'id' in m and 'method' in m: send({'id': m['id'], 'error': {'code': -32000, 'message': 'declined'}}); continue
+        if want_id is not None and m.get('id') == want_id: return m
+        if want_method and m.get('method') == want_method and (want_thread is None or (m.get('params') or {}).get('threadId') == want_thread): return m
+nid = [10]
+def rpc(method, params, tmo=120):
+    nid[0] += 1; send({'id': nid[0], 'method': method, 'params': params}); return pump(time.time() + tmo, nid[0])
+send({'id': 0, 'method': 'initialize', 'params': {'clientInfo': {'name': 'cxu-critic2', 'version': '0'}, 'capabilities': {'experimentalApi': True}}})
+pump(time.time() + 60, 0); send({'method': 'initialized'})
+cfg = {'bypass_hook_trust': True}
+if II == 'off': cfg['features.instant_interrupt'] = False
+tid = rpc('thread/start', {'cwd': W, 'config': cfg})['result']['thread']['id']
+prompt = json.load(open(C + '/mode/tasks.json'))[TASK]
+r = rpc('turn/start', {'threadId': tid, 'input': [{'type': 'text', 'text': prompt}]}); turn_id = r['result']['turn']['id']
+t_start = time.time(); print('turn started', turn_id, flush=True)
+pump(time.time() + AT)  # let the cell start and block
+t_steer = time.time()
+s = rpc('turn/steer', {'threadId': tid, 'expectedTurnId': turn_id,
+                       'input': [{'type': 'text', 'text': 'Steer: also include the word BANANA and the number of sub-agents the workflow ran in your final answer.'}]})
+print('steer sent at +%.1fs response %s' % (t_steer - t_start, json.dumps(s)[:160]), flush=True)
+done = pump(time.time() + 1500, None, 'turn/completed', tid)  # root thread only: children emit turn/completed too
+print('turn completed', bool(done), 'at +%.1fs' % (time.time() - t_start), flush=True)
+json.dump({'t_start': t_start, 't_steer': t_steer, 't_done': time.time(), 'thread': tid}, open(OUT + '/times.json', 'w'))
+p.stdin.close(); p.terminate(); p.wait(10); print('app-server exited', p.returncode, flush=True)

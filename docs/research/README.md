@@ -1,4 +1,4 @@
-# Research (round 1 — 2026-11-13)
+# Research (rounds 1–2 — 2026-11-13)
 
 Seven researchers plus seven adversarial verifiers plus one completeness critic.
 Load-bearing claims were confirmed by live experiment where feasible (Codex
@@ -16,6 +16,18 @@ Every claim is tagged `[verified-experiment]`, `[verified-source]` or
 | 06 | [codex-code-mode](06-codex-code-mode.md) | Code mode (V8 `exec` cells calling tools): can host a CC-style runtime natively |
 | 07 | [prior-art](07-prior-art.md) | Existing projects (ultracodex, plugin-ultracode, oh-my-codex, …), official guidance, pitfalls |
 | 08 | [gaps-and-contradictions](08-gaps-and-contradictions.md) | Critic: resolved contradictions, new experiments, open load-bearing gaps G1–G10 |
+
+Round 2 (gap closing: five researchers, five adversarial verifiers and one
+completeness critic; Codex 0.167.1, 0.167.2 and spot checks on 0.168.0):
+
+| # | Report | Topic |
+|---|---|---|
+| 09 | [tui-code-mode](09-tui-code-mode.md) | G1 code mode in the TUI and app-server, G9 recursion levers, concurrency 8/12/16, G10 approvals |
+| 10 | [code-mode-runtime-prototype](10-code-mode-runtime-prototype.md) | CC-compatible runtime in a code-mode cell: G2 bootstrap/compliance, G3 repair, G5 context growth |
+| 11 | [mcp-hosted-runtime-and-notifications](11-mcp-hosted-runtime-and-notifications.md) | G4 long and async MCP workflows, completion notification paths, worker transports, G6 daemon parity |
+| 12 | [standing-mode-and-trust](12-standing-mode-and-trust.md) | G7 hook trust without bypass, plugin packaging, toggle UX, on/off behaviour measurement |
+| 13 | [prior-art-engines-deep-read](13-prior-art-engines-deep-read.md) | Five engines read and tested; reuse verdicts; Linux nested-sandbox failure |
+| 14 | [round2-critique](14-round2-critique.md) | Critic: yield fixed by config, steering a blocked cell, hook channel does not leak, remaining gaps |
 
 `experiments/` holds the scripts the agents wrote (hooks, MCP probes, code-mode
 runtime prototypes, runners). Bulky traces and scratch homes are not kept; they
@@ -49,3 +61,42 @@ lived under `/tmp/cxu-scratch-*`. Report citations to `/tmp/...` artifacts refer
     xhigh on the wire.
   - developer_instructions and profiles also work, but they leak into children
     and detach the TUI from the daemon (04, 08).
+
+## Round-2 headline findings
+
+- **An in-session code-mode runtime is viable as the default engine** (09, 10, 14).
+  - Compliance is high: 60/60 substantive tasks ran a workflow, and so did 30/30
+    turns after compaction.
+  - Setting `[features.code_mode] default_exec_yield_time_ms` keeps workflow
+    cells blocked: 13/13 runs, cells up to 17 minutes.
+  - `instant_interrupt` still lets the user steer a blocked cell.
+  - Cache keys and resume match CC byte for byte.
+  - `[features.code_mode] enabled = true` is picked up per new thread with no
+    daemon restart.
+- **Code mode's weaknesses:**
+  - Esc or a daemon restart kills the cell, but its children keep running.
+  - Nested calls stall while the thread is idle.
+  - Over-triggering on borderline prompts is about 20%.
+  - Steering turns a blocked cell back into polling, which costs 3–5x the root
+    tokens.
+- **The MCP-hosted async runner is the durable path** (11). Its detached runner
+  survives Esc, TUI exit and daemon restarts. A socket `turn/start` with
+  `toolOutput` delivers a CC-style completion notification in about 10 ms.
+- **Standing mode via a plugin with hooks** (12, 14).
+  - Trust hashes computed offline let the hooks run with no dialog. They
+    reproduced 13/13 hashes, including the user's real agentmemory rows.
+  - Hook context reached 0 of 1,398 child requests, whereas
+    `developer_instructions`, AGENTS.md and skills reached every child.
+  - With the mode on, structured fan-out (reviewers, verifier, critic) happened
+    in 5/5 runs, and in 0/5 with it off.
+- **Recursion** (09): a PreToolUse deny keyed on `agent_id`, or subagent
+  instructions, gave 0 grandchildren. Catalog lever A only works if every catalog
+  entry is nulled.
+- **Nested sandboxes on Linux** (13): an engine launched from a Codex shell
+  cannot sandbox its workers. Run the engine in-session or MCP-hosted, never as a
+  nested shell CLI.
+- **Still open** (14 §5):
+  - G8, the OpenAI direct provider, cannot be tested here (Bedrock only).
+  - Installing into the real home needs user consent.
+  - A daemon restart in the middle of a code-mode cell is untested.
+  - Nothing yet shows that workflow answers beat solo answers on quality.

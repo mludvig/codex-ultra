@@ -1,0 +1,11 @@
+const cp = require("child_process");
+const r = (n, f) => { try { console.log(n, JSON.stringify(f())); } catch (e) { console.log(n, "ERR", e.code); } };
+r("execFileSync-node", () => cp.execFileSync("/usr/bin/node", ["-v"]).toString().trim());
+r("execFileSync-true-stdio-ignore", () => cp.execFileSync("/usr/bin/true", [], { stdio: "ignore" }));
+r("execFileSync-true-inherit", () => cp.execFileSync("/usr/bin/true", [], { stdio: "inherit" }));
+r("spawnSync-true-pipe", () => { const x = cp.spawnSync("/usr/bin/true"); return x.error ? x.error.code : x.status; });
+cp.execFile("/usr/bin/node", ["-v"], (e, o) => console.log("execFile-async", e ? e.code : o.trim()));
+const c = cp.spawn("/usr/bin/cat", [], { stdio: ["pipe", "pipe", "pipe"] });
+c.on("error", (e) => console.log("spawn-async-pipe ERR", e.code));
+c.stdout.on("data", (d) => console.log("spawn-async-pipe", d.toString().trim()));
+c.stdin.end("pipe-ok\n");
