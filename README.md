@@ -1,0 +1,133 @@
+# codex-ultra
+
+An _ultra_ mode for the [Codex CLI](https://github.com/openai/codex).
+
+For a substantive task (a review, audit, bug hunt, design or research question) Codex writes a multi-threaded parallel _workflow script_ instead of handling the whole task in one context.
+
+The workflow then:
+
+1. hands the work to sub-agents;
+2. often has more agents try to refute what they found;
+3. merges the results.
+
+It is modelled on Claude Code's _dynamic workflows_ and its _ultracode_ mode.
+
+## Why
+
+![Without: one agent does everything. With ultra on: Codex writes a workflow script; sub-agents review in parallel, others try to refute their findings, and the results are merged.](docs/img/with-without.svg)
+
+| | Codex alone | Codex with _ultra on_ |
+|---|---|---|
+| Parallel work | One agent; sub-agents only if you ask for them | Up to 8 sub-agents at a time, each starting with a fresh context |
+| Who checks a finding | The agent that made it | Another agent asked to disprove it, if Codex's script includes that step (nothing enforces this yet) |
+| After Esc or a restart | You ask again | `ultra resume` re-runs the workflow. Finished agents come from its journal, and the others are picked up where they are (tested with a mock model) |
+| Cost | Baseline | Not measured for this release. Early prototypes took 2-3x the time and 6-10x the tokens |
+
+Codex decides when to start a workflow, guided by the ultracode mode's instructions.
+
+## Use
+
+Type these as a prompt in a Codex session:
+
+| Prompt | Effect |
+|---|---|
+| `ultra on` / `ultra off` | Turn the mode on or off for this session |
+| `ultra default on` / `ultra default off` | Set whether new sessions start with it on (default: off) |
+| `ultra status` | Show the mode, the default, and this session's latest run. While a run is going, it adds the phase and agent counts. |
+| `ultracode` in a prompt | Use the mode for just that prompt |
+| `ultra resume` / `ultra cancel` | Continue or stop this session's unfinished run (tested with a mock model) |
+
+Each `codex exec` call is a new session. There, use `ultra default on` or the `ultracode` keyword.
+
+**How these are answered:**
+- `on`, `off`, `default` and `status` never reach the model, so they cost 0 tokens. A hook answers each with a one-line banner:
+  - app-server clients show the banner;
+  - `codex exec` prints only `hook: UserPromptSubmit Blocked`;
+  - the TUI is untested.
+- The same commands sent while a workflow runs still take effect, but the model answers them in one sentence.
+- `resume` and `cancel` give the model an instruction when the session has an unfinished run.
+
+**While a workflow runs:**
+- **Steer:** send a message. Codex acknowledges it, keeps waiting, and works it into the final answer. This held 5/5 through the app-server; typing a steer in the TUI is untested.
+- **Esc:** ends the turn, but the sub-agents keep running. `ultra resume` picks the run up again.
+- **Long runs:** after 29 minutes the cell returns `incomplete` and Codex tells you; the sub-agents keep running. Reply "continue" or `ultra resume`.
+
+**Output:** Codex writes the answer itself. Each run also saves `report.md`, `result.json` and `journal.jsonl` in its own folder. To find the newest:
+
+```sh
+ls -dt /tmp/codex-ultra-$(id -u)/*/runs/*/*/ | head -1
+```
+
+**Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. A plan → confirm → implement flow is planned.
+
+## Install
+
+You need:
+- codex-cli 0.167.1, 0.167.2 or 0.168.0. Later versions are untested, and Codex's code mode is still under development.
+- Python 3.11 or later.
+
+**Try it on a copy of your Codex home first:**
+
+```sh
+export CODEX_HOME=/tmp/cxu-try/codex XDG_DATA_HOME=/tmp/cxu-try/share
+mkdir -p "$CODEX_HOME" && cp ~/.codex/config.toml "$CODEX_HOME"/   # plus auth.json, if you have one
+```
+
+- Run everything from this shell, `codex` included. The tests also removed the `[mcp_servers]` and `[hooks]` tables from the copy.
+- To install into `~/.codex` itself, open a new shell without these two variables and run the same steps.
+
+**Steps.** Run these from a checkout of this repo:
+
+```sh
+python3 -I tools/cxu_admin.py install           # shows the change to config.toml
+python3 -I tools/cxu_admin.py install --apply   # backs up config.toml, then applies it
+codex plugin marketplace add "$PWD/marketplace"
+codex plugin add codex-ultra@codex-ultra-local
+python3 -I tools/cxu_admin.py trust --apply     # or, in the TUI (untested): trust all 5 hooks under "Hooks need review"
+python3 -I tools/cxu_admin.py doctor            # read-only check: every line should say ok
+codex exec 'ultra status'                       # returns at once, 0 tokens: "hook: UserPromptSubmit Blocked"
+```
+
+**What `install` changes.** These changes apply to every session in that Codex home, even with the mode off:
+- It copies the runtime to `${XDG_DATA_HOME:-~/.local/share}/codex-ultra/`.
+- It adds a marked block to `config.toml`, before the first table, that turns on:
+  - code mode, with a 30-minute exec yield, so any code cell may wait up to 30 minutes (Esc or a message interrupts it);
+  - multi-agent V2, with up to 9 threads (the root plus 8), and two short sub-agent instructions that every session sees.
+- The plugin's hooks stop sub-agents from starting their own, whether the mode is on or off.
+- If `config.toml` already has `[features.code_mode]` or `[features.multi_agent_v2]`, `install` stops and prints the keys to merge by hand.
+- Codex then shows two warnings with this route:
+  - each session starts with "Under-development features enabled: code_mode";
+  - each turn warns that the model "does not advertise Code Mode support".
+
+**Optional:** if you use the app-server daemon, add `"shutdown_grace_seconds": 300` to `~/.codex/app-server-daemon/settings.json`. 300 is the maximum; the default is 60.
+- On a daemon update, a running workflow then gets up to 5 minutes to finish instead of 1.
+- Longer runs still lose their in-flight agents and need `ultra resume`.
+- This was tested with an emulated update only.
+
+**Uninstall.** Run it in a shell with the same variables you installed with:
+
+```sh
+codex plugin remove codex-ultra@codex-ultra-local
+codex plugin marketplace remove codex-ultra-local
+python3 -I tools/cxu_admin.py uninstall --apply   # removes the block and the trust rows, with a backup
+rm -rf "${CODEX_HOME:-$HOME/.codex}/plugins/data/codex-ultra-codex-ultra-local"   # mode state, which plugin remove leaves behind
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/codex-ultra" "/tmp/codex-ultra-$(id -u)"
+```
+
+## Claude Code heritage
+
+Two Claude Code features, rebuilt from what Codex already has:
+
+| Claude Code | codex-ultra |
+|---|---|
+| **Workflow tool:** a JS script that runs sub-agents with `agent`, `parallel` and `pipeline` | A similar API in `runtime/cxu.js`, run as one Codex code-mode cell. The sub-agents are Codex's own multi-agent threads. Claude Code scripts don't run unmodified: there is no `meta`, `budget`, `workflow()` or worktree support. |
+| Every agent call is journaled, so a run resumes by `runId` | The same cache keys as Claude Code. A resumed run reuses finished calls and reattaches to agents still running. |
+| **ultracode:** a standing mode that tells the model to orchestrate | A Codex plugin whose hooks add the mode text on `ultra on`, a short reminder on every 11th prompt (Claude Code's cadence), and an exit note on `ultra off`. |
+| The `ultracode` keyword opts one prompt in | The same keyword, matched the same way: not inside quotes, brackets or paths. |
+| Sub-agents get no mode text and no Workflow tool | Sub-agents get a short note instead, and a hook stops them from starting sub-agents of their own. |
+
+The main difference is how a workflow runs. Claude Code runs it in the background and notifies you when it ends. Here it runs in one blocking code cell inside your Codex turn, for up to 29 minutes, under your sandbox and approval settings. You can still type to steer it.
+
+## Author
+
+~Michael Ludvig~ Claude Code with Opus 5.5 in ultracode mode
