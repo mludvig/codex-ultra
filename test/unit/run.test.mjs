@@ -294,3 +294,18 @@ test('cancel interrupts unfinished children and stops thread auto-adoption', asy
   assert.notEqual(r.runId, runId);
   env.cleanup();
 });
+
+test('progress.json shows the phase and running agents while the run is live (ultra status)', async () => {
+  const env = scratch('progress');
+  const p = (await load(makeFake(env).tools)).run({ name: 'p', runId: 'wf_progress', pollMs: 5,
+    fn: fnOf("phase('Scan'); return await parallel([() => agent('SLOW-3500 a'), () => agent('SLOW-3500 b')]);") });
+  const file = env.runDir('wf_progress') + '/progress.json', seen = [];
+  for (let i = 0; i < 80 && !seen.some((s) => s.counts.running === 2); i++) {
+    await sleep(50);
+    try { seen.push(JSON.parse(readFileSync(file, 'utf8'))); } catch { /* not written yet */ }
+  }
+  const r = await p;
+  assert.equal(r.status, 'completed');
+  assert.ok(seen.some((s) => s.phase === 'Scan' && s.counts.agents === 2 && s.counts.running === 2), JSON.stringify(seen.slice(-3)));
+  env.cleanup();
+});

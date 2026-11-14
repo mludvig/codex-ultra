@@ -1,0 +1,1 @@
+<codex_ultra_reminder>codex-ultra mode is still ON: run each substantive task as one cxu workflow exec cell, as described in the codex-ultra mode section; stay solo only on trivial turns.</codex_ultra_reminder>

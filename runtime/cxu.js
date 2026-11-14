@@ -298,7 +298,7 @@ function makeRun(cfg) {
   const release = () => { const n = gate.shift(); if (n) n(); else active--; };
 
   // ---- one list_agents poller for every waiter; wait_agent is never used (it locks out nested calls, 06) ----
-  const waiters = new Set(); let lastAdd = 0, nextPoll = 0, stopped = false;
+  const waiters = new Set(); let lastAdd = 0, nextPoll = 0, stopped = false, shown = '', shownAt = -2000;
   const interval = () => { if (cfg.pollMs) return cfg.pollMs; const age = clock.ms - lastAdd; return age < 10000 ? 500 : age < 60000 ? 2000 : 5000; };
   async function listMap() {
     const r = await T.collaboration__list_agents({});
@@ -316,6 +316,12 @@ function makeRun(cfg) {
         try { m = await listMap(); } catch (e) { log('list_agents failed: ' + errMsg(e)); }
         if (m) for (const w of [...waiters]) w(m);
         nextPoll = clock.tick() + interval();
+      }
+      // `ultra status` shows this file (cxu_hook.py status_banner): rewritten on change, at most every 2 s
+      const snap = asciiJson({ phase: st.curPhase ?? null, counts: { agents: st.agents, ok: st.ok, failed: st.failed, running: active } });
+      if (!halted && snap !== shown && clock.ms - shownAt >= 2000) {
+        shown = snap; shownAt = clock.ms;
+        try { await writeText(cfg.base + '/progress.json', snap + '\n', false); } catch (e) { log('progress.json: ' + errMsg(e)); }
       }
       await sleep(cfg.pollMs || 250);
     }

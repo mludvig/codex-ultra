@@ -1,0 +1,13 @@
+{
+  "name": "codex-ultra-local",
+  "plugins": [
+    {
+      "name": "codex-ultra",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-ultra"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
