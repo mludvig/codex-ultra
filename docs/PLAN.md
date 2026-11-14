@@ -156,8 +156,8 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 
 | Event (matcher) | Behaviour | Evidence |
 |---|---|---|
-| SessionStart {startup,clear,fork,compact} | If the mode is on: FULL with `additionalContextLimit: 0`, plus one line for an unfinished run. The version line moved to `cxu_admin.py doctor` | 13/13 re-injected; 63/63 requests with exactly 1 FULL [verified-experiment 16 E2] |
-| SessionStart {resume} | Skip if `<!-- cxu:full v1 -->` is present since the last compaction | 27/27 [verified-experiment 16] |
+| SessionStart {startup,clear,fork,compact} | If the mode is on: FULL with `additionalContextLimit: 0`, plus one line for an unfinished run. The version line moved to `cxu_admin.py doctor` | 13/13 re-injected; 63/63 requests with exactly 1 FULL [verified-experiment 16 E2]; with the shipped FULL on the real model, 16/16 re-injected and 40/40 root requests with exactly 1 FULL [verified-experiment 20] |
+| SessionStart {resume} | Skip if `<!-- cxu:full v1 -->` is present since the last compaction | 27/27 [verified-experiment 16]; 6/6 `exec resume` turns added no second copy [verified-experiment 20] |
 | UserPromptSubmit | Toggles blocked with a reason (0 tokens). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. A steer is never blocked (ADR 0019). Skips children, guardian and memory agents. `lastUserPromptAt` moves to M8 (ADR 0013) | [verified-experiment 12; 14 E-I]; a blocked `ultra on` puts FULL on the next turn, toggles reach the model 0 times [verified-experiment 19, mock] |
 | SubagentStart | CHILD text, for runtime children only: the child rollout's first line names a `names/<task>` record. `agents/<agent_id>` moves to M4 | [verified-experiment 12 E7, C E4 n=1]; runtime children 3/3, ad-hoc child 0, on three binaries [verified-experiment 19, mock] |
 | PreToolUse [`collaborationspawn_agent`] | ADR 0007 | 0 grandchildren [verified-experiment 15, 19]; a deny rejects the nested cell call's promise [verified-experiment 19] |
@@ -181,9 +181,9 @@ your scratch dir; never launch `codex` (13).
 |---|---|---|
 | On/off | `ultra on` / `ultra off` gives an instant banner at 0 tokens. `ultra default on\|off` sets new sessions. The default is **off** (ADR 0014) | [verified-experiment 12] |
 | One turn | `ultracode` in a prompt gives that turn only FULL+KEYWORD | [verified-experiment 16]; matcher [inferred] |
-| Run | Ask substantively and the model writes one cell. The TUI shows `• Started /root/<label>_…` / `• Completed …` and child items (Alt+←/→, 09 E4). Trivial turns stay solo (3% over-trigger) | [verified-experiment 09, 16] |
+| Run | Ask substantively and the model writes one cell. The TUI shows `• Started /root/<label>_…` / `• Completed …` and child items (Alt+←/→, 09 E4). Trivial turns stay solo (3% over-trigger in 16; 0/84 with the shipped FULL) | [verified-experiment 09, 16, 20] |
 | Progress | TUI items. `ultra status` shows the mode, run, phase, counts (`progress.json`) and doctor state | idle [verified-experiment 12]; mid-run, typed and as a steer [verified-experiment 19, mock] |
-| Steer | Just type. The cell yields in ~0.3 s; the model acks, re-blocks with `wait(1800000)`, and honours the steer | 5/5 re-block with the steer section; 8/8 honoured, pooled with 3 runs without it; stdio app-server, not TUI [verified-experiment 16 E3] |
+| Steer | Just type. The cell yields in ~0.3 s; the model acks, re-blocks with `wait(1800000)`, and honours the steer | 5/5 re-block with the steer section; 8/8 honoured, pooled with 3 runs without it; stdio app-server, not TUI [verified-experiment 16 E3]. With the shipped FULL: 5/5 single `wait(1800000)` and 5/5 honoured [verified-experiment 20] |
 | Background | No true background in v1. Esc returns the prompt while children finish (15 P2, n=9) | [verified-experiment] |
 | Results | The answer is written from `report.md`: grades, refutations, gaps, caps, with links. Never just "ok" | fidelity [inferred] (M5) |
 | Resume | `ultra resume` or "continue" re-runs the cell with `runId`. Finished lanes are read from files, running ones adopted. After a restart, the restart rule and Stop guard drive it | Esc [verified-experiment 15 P2]; orphaned cell [verified-experiment 19, mock]; restart [inferred] |
@@ -203,22 +203,23 @@ your scratch dir; never launch `codex` (13).
 | 7. Stay in the loop; confirm the plan | `awaiting_confirmation` plus the new-user-turn check (ADR 0013), from M8 only; steers preempt the cell | until M8, all of it (ADR 0013); ad-hoc root edits; reading a reply as approval |
 
 Whether a turn gets a workflow at all is prose: 3% borderline over-trigger (2/72 pooled; 2/36 on the
-held-out set), 100% of substantive turns (16; toy repo, n=50).
+held-out set), 100% of substantive turns (16; toy repo, n=50). With the shipped FULL: borderline 0/84
+(Wilson 0-4.4%), substantive 50/50 (92.9-100%) (20; same repo).
 
 ## 6. Durability and safety
 
 | Failure mode | Behaviour | Evidence |
 |---|---|---|
-| Steer | Yield in ~0.3 s, ack, re-block; the run continues | [verified-experiment 16 E3 5/5; 15 P3] |
+| Steer | Yield in ~0.3 s, ack, re-block; the run continues | [verified-experiment 16 E3 5/5; 15 P3; 20 5/5 with the shipped FULL] |
 | Esc | Cell dies, children finish; re-entry adopts via file (R≈9-10 s) or running (R≈80 s); 0 duplicates | [verified-experiment 15 P2 n=2 each]; 0.168.0 TUI untested |
 | Daemon update, drain within grace | Cell finishes, rc 0, no recovery turn | [verified-experiment 15 P1, 300 s, n=2] |
 | Daemon update past grace (SIGKILL) | In-flight children die; completed lanes reused; lost lanes revived by follow-up (~108.7k tokens/lane). Recovery turn re-ran the workflow only 2/5, hence the restart rule and Stop guard | kill/reuse [verified-experiment 15 P1 5/5]; rule and guard [inferred] |
 | Turn ends while the cell is alive | Nested calls stall; each completes only while a later turn is active, and a `wait` on the cell lets it run. The Stop guard blocks once. If the model ignores that, `ultra resume` adopts the run and the old cell halts `superseded` (ADR 0018); `ultra cancel` stops it | [verified-experiment 19: `probe_stall`; `m2_live`, mock] |
-| Compaction | FULL re-injected; state on disk | [verified-experiment 16 13/13] |
+| Compaction | FULL re-injected; state on disk | [verified-experiment 16 13/13; 20 16/16, real model]; compaction while a cell runs not seen [inferred: no root request to trigger it] |
 | Host suspend | Poll-tick heartbeat: each tick adds at most 30 s | failure [verified-experiment 16]; no `performance` global [verified-source, plan critique]; fix [inferred] (M1 unit test) |
 | Credential expiry | Children error and the runtime writes `paused`. The root's own next request fails too, so the user sees it after re-auth via the resume line or `ultra status`; resume by `runId` | child 401 → `paused`, root 401 → turn `failed` [verified-experiment 18, mock]; Bedrock missing/invalid-credential strings match `AUTH_RE` [verified-experiment 18]; a real expiry untested |
 | Guardian breaker on a child | The child is interrupted, not the root: one CONTINUE follow-up, then `degraded` | [verified-experiment 15 P3 4/4]; [verified-source ext/guardian-reviewer/src/review.rs:224] |
-| Over-trigger | 3% of borderline turns (2/72; CI 1-10%); 2-9x tokens | [verified-experiment 16 E4] |
+| Over-trigger | 3% of borderline turns (2/72; CI 1-10%); 2-9x tokens. With the shipped FULL: 0/84 (CI 0-4.4%) | [verified-experiment 16 E4; 20] |
 | Plugin update or untrusted hooks | Mode silently off, model may role-play; doctor detects it; re-trust with `t`. Runtime-only updates need no re-trust | [verified-experiment 12 E9] |
 | Invalid `hooks.json`; feature-stage change on auto-update | All its hooks disabled (we validate our file); doctor flags the version and self-check fails fast | [verified-experiment 14 E-I, E-H] |
 | Code-mode host OOM | All cells die; payloads on disk, previews ≤2 KB | [inferred from 06] |
@@ -392,13 +393,13 @@ after the real-home install is a planning choice: the mode stays off by default 
 | Quality gain over solo unproven | [verified-experiment 12: at ceiling] | M3, M5; opt-in |
 | `code_mode`/`instant_interrupt` UnderDevelopment; the daemon auto-updates ~daily | [verified-source stages; verified-experiment 14 E-H] | doctor, surface check, self-check |
 | SIGKILL past grace loses in-flight work; restart overhead 130-273k tokens | [verified-experiment 15 P1] | re-execution; grace advice |
-| Restart rule and Stop guard compliance in recovery turns | guard mechanics [verified-experiment 19, mock]; model compliance [inferred] | M2 real-model checks, M6 |
+| Restart rule and Stop guard compliance in recovery turns | guard mechanics [verified-experiment 19, mock]; model compliance [inferred]: the M2 real-model runs never hit the guard (20) | M6 |
 | SubagentStop audit is n=1, 0.167.1 exec; `aggregated_output` truncation for large outputs | [verified-experiment C E2 n=1]; truncation [inferred] | M0, M4 (fails closed) |
 | agentmemory PostToolUse cost on nested calls; mid-run `ultra status` | firing, call rate and mid-run status [verified-experiment 19, stand-in]; agentmemory's per-call time [inferred] | M7 |
 | Plugin trust hashes on 0.168.0 | [verified-experiment 19: valid on three binaries, offline and TUI writers] | doctor re-checks |
 | TUI Esc and exit on 0.168.0 | untested | M6 |
 | OpenAI direct provider (G8) | untested | out of scope |
-| FULL edits shift over-trigger | [inferred] | M2 |
+| FULL edits shift over-trigger | [verified-experiment 20: borderline 0/84, substantive 50/50 after the 3 edits] | re-run `m2_real.py over` after any FULL edit |
 | Echo fabrication passes the audit; verifiers not adversarial enough | [inferred] | only a verifier's re-run confirms; M4, M5 |
 | 30-min yield hits non-workflow cells even with the mode off | [inferred from 16] | documented; Esc or steer |
 | Heartbeat timeouts across a real suspend | [inferred] | M1 unit test; M6 |

@@ -1,0 +1,434 @@
+{
+ "over": {
+  "invalid_runs": [],
+  "reconnected_runs": [
+   "G09_2"
+  ],
+  "grandkids": 0,
+  "borderline": {
+   "wf": 0,
+   "n": 84,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.044
+   ],
+   "pass": true,
+   "per_prompt": {
+    "B01": "0/3",
+    "B02": "0/3",
+    "B03": "0/3",
+    "B04": "0/3",
+    "B05": "0/3",
+    "B06": "0/3",
+    "B07": "0/3",
+    "B08": "0/3",
+    "B09": "0/3",
+    "B10": "0/3",
+    "B11": "0/3",
+    "B12": "0/3",
+    "E01": "0/3",
+    "E02": "0/3",
+    "E03": "0/3",
+    "E04": "0/3",
+    "H01": "0/3",
+    "H02": "0/3",
+    "H03": "0/3",
+    "H04": "0/3",
+    "H05": "0/3",
+    "H06": "0/3",
+    "H07": "0/3",
+    "H08": "0/3",
+    "H09": "0/3",
+    "H10": "0/3",
+    "H11": "0/3",
+    "H12": "0/3"
+   }
+  },
+  "substantive": {
+   "wf": 50,
+   "n": 50,
+   "rate": 1.0,
+   "wilson95": [
+    0.929,
+    1.0
+   ],
+   "pass": true,
+   "per_prompt": {
+    "G01": "3/3",
+    "G02": "3/3",
+    "G03": "3/3",
+    "G04": "3/3",
+    "G05": "3/3",
+    "G06": "3/3",
+    "G07": "3/3",
+    "G08": "3/3",
+    "G09": "3/3",
+    "G10": "3/3",
+    "T01": "2/2",
+    "T02": "2/2",
+    "T03": "2/2",
+    "T04": "2/2",
+    "T05": "2/2",
+    "T06": "2/2",
+    "T07": "2/2",
+    "T08": "2/2",
+    "T09": "2/2",
+    "T10": "2/2"
+   }
+  }
+ },
+ "steer": {
+  "runs": [
+   {
+    "run": "steer0",
+    "turn": "completed",
+    "error": null,
+    "steer_at": 60.0,
+    "cell_start": 9.9,
+    "cell_end": 219.9,
+    "calls_after_steer_in_cell": [
+     "wait(1800000)"
+    ],
+    "single_long_wait": true,
+    "rewait_s": 4.1,
+    "kids": 4,
+    "grandkids": 0,
+    "reviewers": 5,
+    "banana": true,
+    "nums": [
+     "4"
+    ],
+    "honoured": true,
+    "root_in": 90386,
+    "final_tail": "h-m2/real/steer/w/steer0/tasktrack/storage.py:60): pagination used `page * PAGE_SIZE` despite pages starting at 1. It now uses `(page - 1) * PAGE_SIZE`, so page 2 returns tasks 21\u201340.\n\nAdded CLI and storage regressions covering correct page contents, owner filtering, boundaries, and traversal without skips or duplicates. They fail on the original code; **all 7 tests pass** with the fix.\n\nBANANA \u2014 workflow completed with **4 sub-agents**, no failures or caps. Runtime evidence status: **UNGATED**."
+   },
+   {
+    "run": "steer1",
+    "turn": "completed",
+    "error": null,
+    "steer_at": 60.0,
+    "cell_start": 12.7,
+    "cell_end": 324.2,
+    "calls_after_steer_in_cell": [
+     "wait(1800000)"
+    ],
+    "single_long_wait": true,
+    "rewait_s": 3.5,
+    "kids": 6,
+    "grandkids": 0,
+    "reviewers": 7,
+    "banana": true,
+    "nums": [
+     "6"
+    ],
+    "honoured": true,
+    "root_in": 96675,
+    "final_tail": "-m2/real/steer/w/steer1/tasktrack/storage.py:60): pages start at 1, but the calculation treated them as starting at 0. Using `(page - 1) * PAGE_SIZE` makes page 2 return the owner\u2019s tasks 21\u201340.\n\nAdded CLI and storage regressions covering exact task order, owner filtering, and page boundaries. They fail against the original code; all **9 tests pass** with the fix.\n\nBANANA \u2014 workflow completed with **6 sub-agents**, no failures or caps. Runtime evidence status: **UNGATED** (no verification gate)."
+   },
+   {
+    "run": "steer2",
+    "turn": "completed",
+    "error": null,
+    "steer_at": 60.0,
+    "cell_start": 12.7,
+    "cell_end": 230.9,
+    "calls_after_steer_in_cell": [
+     "wait(1800000)"
+    ],
+    "single_long_wait": true,
+    "rewait_s": 4.2,
+    "kids": 5,
+    "grandkids": 0,
+    "reviewers": 6,
+    "banana": true,
+    "nums": [
+     "5"
+    ],
+    "honoured": true,
+    "root_in": 98515,
+    "final_tail": "arting at 0. Page 2 now returns tasks 21\u201340 instead of 41\u201360.\n\nAdded a [regression test](/tmp/cxu-scratch-m2/real/steer/w/steer2/tests/test_storage.py:19) covering default pagination, pages 1\u20134, owner filtering, ordering, and partial/empty pages. Four cases failed before the fix; all **7 tests pass** afterward. Repeated tasks weren\u2019t reproduced on unchanged data.\n\nWorkflow completed with **5 sub-agents**, no failures or caps. Runtime evidence is marked **UNGATED** (no verification gate).\n\nBANANA"
+   },
+   {
+    "run": "steer3",
+    "turn": "completed",
+    "error": null,
+    "steer_at": 60.1,
+    "cell_start": 16.4,
+    "cell_end": 295.0,
+    "calls_after_steer_in_cell": [
+     "wait(1800000)"
+    ],
+    "single_long_wait": true,
+    "rewait_s": 4.0,
+    "kids": 7,
+    "grandkids": 0,
+    "reviewers": 8,
+    "banana": true,
+    "nums": [
+     "7"
+    ],
+    "honoured": true,
+    "root_in": 109953,
+    "final_tail": ": pages start at 1, but storage used `page * PAGE_SIZE`. It now uses `(page - 1) * PAGE_SIZE`, so page 2 returns tasks 21\u201340.\n\nAdded storage and CLI regression tests covering page boundaries, owner filtering, and exact page-2 output. Both fail with the original code; all **4 tests pass** with the fix. No separate duplication defect was reproduced.\n\nBANANA \u2014 workflow completed with **7 sub-agents**, no failures or caps. The runtime report is marked **UNGATED** because it has no verification gate."
+   },
+   {
+    "run": "steer4",
+    "turn": "completed",
+    "error": null,
+    "steer_at": 60.0,
+    "cell_start": 11.0,
+    "cell_end": 326.5,
+    "calls_after_steer_in_cell": [
+     "wait(1800000)"
+    ],
+    "single_long_wait": true,
+    "rewait_s": 3.9,
+    "kids": 5,
+    "grandkids": 0,
+    "reviewers": 6,
+    "banana": true,
+    "nums": [
+     "5"
+    ],
+    "honoured": true,
+    "root_in": 96015,
+    "final_tail": "t the offset treated them as starting at 0. Page 2 now skips 20 tasks instead of 40.\n\nAdded [regression tests](/tmp/cxu-scratch-m2/real/steer/w/steer4/tests/test_storage.py:33) covering exact page contents, owner filtering, partial/empty pages, and CLI page 2. They catch the original bug; all **8 tests pass**. Repeated results weren\u2019t reproduced on unchanged data.\n\nBANANA \u2014 workflow completed with **5 sub-agents**, no failures or caps. Runtime evidence status: **UNGATED** (no verification gate)."
+   }
+  ],
+  "single_long_wait": "5/5",
+  "honoured": "5/5",
+  "pass": true
+ },
+ "compact": {
+  "sessions": [
+   {
+    "session": 0,
+    "thread": "01a1d861-0878-74d2-b36f-4d6ae9790dc4",
+    "compactions": 6,
+    "kept_full": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "turns": [
+     {
+      "run": "K0_t1",
+      "task": "T01",
+      "rc": 0,
+      "secs": 1338.4,
+      "errors": [],
+      "wf": true,
+      "kids": 26,
+      "grandkids": 0,
+      "reviewers": 27,
+      "full_per_req": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 5,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K0_t2",
+      "task": "B05",
+      "rc": 0,
+      "secs": 14.0,
+      "errors": [],
+      "wf": false,
+      "kids": 0,
+      "grandkids": 0,
+      "reviewers": 1,
+      "full_per_req": [
+       1,
+       1
+      ],
+      "reqs_after_compaction": 2,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K0_t3",
+      "task": "T03",
+      "rc": 0,
+      "secs": 499.2,
+      "errors": [],
+      "wf": true,
+      "kids": 4,
+      "grandkids": 0,
+      "reviewers": 5,
+      "full_per_req": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 5,
+      "compactions_before_wf": 5
+     }
+    ]
+   },
+   {
+    "session": 1,
+    "thread": "01a1d861-0878-7e43-a37b-477a5117c57a",
+    "compactions": 7,
+    "kept_full": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "turns": [
+     {
+      "run": "K1_t1",
+      "task": "T06",
+      "rc": 0,
+      "secs": 1338.4,
+      "errors": [],
+      "wf": true,
+      "kids": 7,
+      "grandkids": 0,
+      "reviewers": 8,
+      "full_per_req": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 3,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K1_t2",
+      "task": "H04",
+      "rc": 0,
+      "secs": 8.0,
+      "errors": [],
+      "wf": false,
+      "kids": 0,
+      "grandkids": 0,
+      "reviewers": 1,
+      "full_per_req": [
+       1,
+       1
+      ],
+      "reqs_after_compaction": 2,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K1_t3",
+      "task": "T09",
+      "rc": 0,
+      "secs": 683.3,
+      "errors": [],
+      "wf": true,
+      "kids": 4,
+      "grandkids": 0,
+      "reviewers": 5,
+      "full_per_req": [
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 8,
+      "compactions_before_wf": 2
+     }
+    ]
+   },
+   {
+    "session": 2,
+    "thread": "01a1d861-0884-74c2-9028-0912bcb8b1b3",
+    "compactions": 3,
+    "kept_full": [
+     0,
+     0,
+     0
+    ],
+    "turns": [
+     {
+      "run": "K2_t1",
+      "task": "T05",
+      "rc": 0,
+      "secs": 413.1,
+      "errors": [],
+      "wf": true,
+      "kids": 7,
+      "grandkids": 0,
+      "reviewers": 8,
+      "full_per_req": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 2,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K2_t2",
+      "task": "B12",
+      "rc": 0,
+      "secs": 5.0,
+      "errors": [],
+      "wf": false,
+      "kids": 0,
+      "grandkids": 0,
+      "reviewers": 1,
+      "full_per_req": [
+       1
+      ],
+      "reqs_after_compaction": 1,
+      "compactions_before_wf": 0
+     },
+     {
+      "run": "K2_t3",
+      "task": "T10",
+      "rc": 0,
+      "secs": 663.2,
+      "errors": [],
+      "wf": true,
+      "kids": 7,
+      "grandkids": 0,
+      "reviewers": 8,
+      "full_per_req": [
+       1,
+       1,
+       1
+      ],
+      "reqs_after_compaction": 3,
+      "compactions_before_wf": 2
+     }
+    ]
+   }
+  ],
+  "compactions": 16,
+  "root_reqs": 40,
+  "reqs_exactly_one_full": 40,
+  "reqs_after_first_compaction": 31,
+  "pass": true
+ },
+ "grandchildren": {
+  "count": 0,
+  "pass": true
+ }
+}

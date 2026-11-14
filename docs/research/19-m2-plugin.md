@@ -1,6 +1,6 @@
 # 19 - M2: plugin, hooks, installer and live checks
 
-Implementation round, 2026-11-14. This covers milestone M2 of `docs/PLAN.md`, except its real-model checks (steer, compaction, over-trigger), which need a live Bedrock login and are owed (see the end).
+Implementation round, 2026-11-14. This covers milestone M2 of `docs/PLAN.md`. Its real-model checks (steer, compaction, over-trigger) are in report 20.
 
 ## What was built
 
@@ -125,9 +125,6 @@ All 24 checks passed on all three binaries (one full run each).
 
 ## Not covered here (owed elsewhere)
 
-- **Real-model checks for M2.** They need `aws.bin sso login --profile consegna`:
-  - steer ≥4/5;
-  - compaction n≥3;
-  - over-trigger ≤10% and substantive ≥95% with the edited FULL.
-- **Whether a real model obeys the Stop reason and the resume/cancel contexts.** Here the mock follows them literally. This belongs to the real-model checks and M6.
+- **Real-model checks for M2.** These are in report 20, and all pass.
+- **Whether a real model obeys the Stop reason and the resume/cancel contexts.** Here the mock follows them literally. Report 20's runs never hit the guard, so this belongs to M6.
 - **The TUI.** The hooks dialog `t` was replaced by its `config/batchWrite` equivalent, and banners were read from `hook/completed`, not from the screen. M6 and M7 cover the TUI.

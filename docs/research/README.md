@@ -38,6 +38,7 @@ Implementation round (2026-11-14; Codex 0.167.1, 0.167.2 and 0.168.0):
 | 17 | [m0-surface-check](17-m0-surface-check.md) | M0: 19-check contract probe on a mock model (all pass n=5), scratch harness, app-server driver; provider-catalog finding |
 | 18 | [m1-runtime-core](18-m1-runtime-core.md) | M1: `cxu.js` core, 29 unit tests, live Esc/SIGTERM adoption 9/9 with 0 duplicates; forced `rm` escalates for approval; SIGPIPE ignored; auth strings |
 | 19 | [m2-plugin](19-m2-plugin.md) | M2: plugin hooks, `cxu_admin` installer, 24 live checks on a mock model (all pass, three binaries); Stop reason arrives XML-escaped; PreToolUse deny rejects the cell promise; PostToolUse poll cost |
+| 20 | [m2-real-model](20-m2-real-model.md) | M2 real-model checks with the shipped FULL: over-trigger 0/84 borderline and 50/50 substantive; steer 5/5; FULL re-injected after 16/16 compactions; the approval reviewer looks like a root in traces |
 
 `experiments/` holds the scripts the agents wrote (hooks, MCP probes, code-mode
 runtime prototypes, runners). Bulky traces and scratch homes are not kept; they
