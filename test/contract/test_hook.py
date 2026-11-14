@@ -245,7 +245,7 @@ def test_stop_guard_blocks_once_per_epoch(E):
     E.thread('running')
     out = stop()
     assert blocked(out) and 'wf_abc (rev) in this session is still running' in out['reason']
-    assert "`runId: 'wf_abc'` added" in out['reason'] and 'wait({cell_id:' in out['reason']
+    assert "`runId: 'wf_abc'` added" in out['reason'] and 'wait({cell_id:' in out['reason'] and not set('<>&') & set(out['reason'])
     assert stop() is None  # same epoch
     time.sleep(0.01)
     E.thread('running')  # a cell took the run again

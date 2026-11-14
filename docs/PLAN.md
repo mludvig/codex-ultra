@@ -71,15 +71,15 @@ user: prompt | steer | "ultra ..."
 |   write out/<task>.out + claims; verifiers get claim text only         |
 +------------------------------------------------------------------------+
 state   /tmp/codex-ultra-$UID/<sha256(realpath CODEX_HOME)[:12]>/   (ADR 0011)
-runtime ~/.local/share/codex-ultra/runtime/<ver>/cxu.js + current     (ADR 0003)
+runtime ${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<ver>/cxu.js + current (ADR 0003)
 ```
 
 | Component | Size | Evidence |
 |---|---|---|
 | `runtime/cxu.js`: engine (§3.1), grown from `runtime-adopt.js` (adopt suite 5/5) and `runtime.js` (unit 20/20) | ≤900 LOC | loader/API [verified-experiment 10, 16]; adopt [verified-experiment 15 P2]; Gate [inferred] |
-| `plugin/codex-ultra/hooks/cxu_hook.py`: 6 events (§3.2), grown from report 16's hook | ≤500 LOC | SessionStart/UPS/SubagentStart [verified-experiment 12, 16]; lever B [verified-experiment 15]; audit [verified-experiment C E2 n=1; record type corrected by the plan critique]; Stop guard [inferred] |
-| `plugin/codex-ultra/text/{FULL,SPARSE,EXIT,KEYWORD,CHILD}.md` | FULL ≈5 KB | v2 [verified-experiment 16]; edits [inferred] |
-| `tools/cxu_admin.py` `install/trust/doctor/uninstall`: reuses report 12's `hookhash.py`/`plughash.py` | ≤400 LOC | hashes 13/13 [verified-experiment 12]; the `hooks.json` path re-validated on 0.168.0 exec with an untrusted negative control (plan critique); plugin path not |
+| `marketplace/plugins/codex-ultra/hooks/cxu_hook.py`: 6 events (§3.2), grown from report 16's hook | ≤500 LOC | SessionStart/UPS/SubagentStart [verified-experiment 12, 16, 19]; lever B [verified-experiment 15, 19]; audit [verified-experiment C E2 n=1; record type corrected by the plan critique]; Stop guard mechanics [verified-experiment 19, mock] |
+| `marketplace/plugins/codex-ultra/text/{FULL,SPARSE,EXIT,KEYWORD,CHILD}.md` | FULL ≈5 KB | v2 [verified-experiment 16]; edits [inferred] |
+| `tools/cxu_admin.py` `install/trust/doctor/uninstall`: reuses report 12's `hookhash.py`/`plughash.py` | ≤400 LOC | hashes 13/13 [verified-experiment 12]; the `hooks.json` path re-validated on 0.168.0 exec with an untrusted negative control (plan critique); plugin path valid on 0.167.1, 0.167.2 and 0.168.0 [verified-experiment 19] |
 | `tools/surface_check.py`: contract probe in a scratch home | ≤300 LOC | new [inferred] |
 | `marketplace/` (`codex-ultra-local`); `test/` (§8) | ~1.5k LOC | [verified-experiment 12 E9] |
 
@@ -156,13 +156,13 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 
 | Event (matcher) | Behaviour | Evidence |
 |---|---|---|
-| SessionStart {startup,clear,fork,compact} | If the mode is on: FULL with `additionalContextLimit: 0`, plus one line each for an unfinished run and a non-verified version | 13/13 re-injected; 63/63 requests with exactly 1 FULL [verified-experiment 16 E2] |
+| SessionStart {startup,clear,fork,compact} | If the mode is on: FULL with `additionalContextLimit: 0`, plus one line for an unfinished run. The version line moved to `cxu_admin.py doctor` | 13/13 re-injected; 63/63 requests with exactly 1 FULL [verified-experiment 16 E2] |
 | SessionStart {resume} | Skip if `<!-- cxu:full v1 -->` is present since the last compaction | 27/27 [verified-experiment 16] |
-| UserPromptSubmit | Toggles blocked with a reason (0 tokens). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. Records `lastUserPromptAt`. Skips children, guardian and memory agents | [verified-experiment 12; 14 E-I] |
-| SubagentStart | CHILD text; `agents/<agent_id>` from `session_meta.agent_path` | [verified-experiment 12 E7, C E4 n=1] |
-| PreToolUse [`collaborationspawn_agent`] | ADR 0007 | 0 grandchildren [verified-experiment 15] |
-| SubagentStop (no matcher; `agent_type` is `default`) | ADR 0008 audit against `CommandExecution` records: ≤2 blocks, then `audit/<task>.json` | [verified-source hooks/src/schema.rs:606-624]; fields and records on 0.168.0 [verified-experiment plan critique n=2]; block-and-repair [verified-experiment C E2 n=1] |
-| Stop (root) | ADR 0012 | [verified-source hooks/src/events/stop.rs:270-300]; behaviour [inferred] |
+| UserPromptSubmit | Toggles blocked with a reason (0 tokens). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. A steer is never blocked (ADR 0019). Skips children, guardian and memory agents. `lastUserPromptAt` moves to M8 (ADR 0013) | [verified-experiment 12; 14 E-I]; a blocked `ultra on` puts FULL on the next turn, toggles reach the model 0 times [verified-experiment 19, mock] |
+| SubagentStart | CHILD text, for runtime children only: the child rollout's first line names a `names/<task>` record. `agents/<agent_id>` moves to M4 | [verified-experiment 12 E7, C E4 n=1]; runtime children 3/3, ad-hoc child 0, on three binaries [verified-experiment 19, mock] |
+| PreToolUse [`collaborationspawn_agent`] | ADR 0007 | 0 grandchildren [verified-experiment 15, 19]; a deny rejects the nested cell call's promise [verified-experiment 19] |
+| SubagentStop (no matcher; `agent_type` is `default`), from M4 | ADR 0008 audit against `CommandExecution` records: ≤2 blocks, then `audit/<task>.json` | [verified-source hooks/src/schema.rs:606-624]; fields and records on 0.168.0 [verified-experiment plan critique n=2]; block-and-repair [verified-experiment C E2 n=1] |
+| Stop (root) | ADR 0012, amended: only while the run is `running`; one block per runId and thread-file mtime | [verified-source hooks/src/events/stop.rs:270-300]; mechanics, model obeying and ignoring [verified-experiment 19, mock]; real-model compliance [inferred] |
 
 **FULL** is `mode_v2.md` verbatim (4,575 B; steer section and no-pragma sentence kept), with 3 edits
 re-measured in M2:
@@ -182,12 +182,12 @@ your scratch dir; never launch `codex` (13).
 | On/off | `ultra on` / `ultra off` gives an instant banner at 0 tokens. `ultra default on\|off` sets new sessions. The default is **off** (ADR 0014) | [verified-experiment 12] |
 | One turn | `ultracode` in a prompt gives that turn only FULL+KEYWORD | [verified-experiment 16]; matcher [inferred] |
 | Run | Ask substantively and the model writes one cell. The TUI shows `• Started /root/<label>_…` / `• Completed …` and child items (Alt+←/→, 09 E4). Trivial turns stay solo (3% over-trigger) | [verified-experiment 09, 16] |
-| Progress | TUI items. `ultra status` shows the mode, run, phase, counts (`progress.json`) and doctor state | idle [verified-experiment 12]; mid-run [inferred] (M2) |
+| Progress | TUI items. `ultra status` shows the mode, run, phase, counts (`progress.json`) and doctor state | idle [verified-experiment 12]; mid-run, typed and as a steer [verified-experiment 19, mock] |
 | Steer | Just type. The cell yields in ~0.3 s; the model acks, re-blocks with `wait(1800000)`, and honours the steer | 5/5 re-block with the steer section; 8/8 honoured, pooled with 3 runs without it; stdio app-server, not TUI [verified-experiment 16 E3] |
 | Background | No true background in v1. Esc returns the prompt while children finish (15 P2, n=9) | [verified-experiment] |
 | Results | The answer is written from `report.md`: grades, refutations, gaps, caps, with links. Never just "ok" | fidelity [inferred] (M5) |
-| Resume | `ultra resume` or "continue" re-runs the cell with `runId`. Finished lanes are read from files, running ones adopted. After a restart, the restart rule and Stop guard drive it | Esc [verified-experiment 15 P2]; restart [inferred] |
-| Cancel | `ultra cancel` marks the run cancelled and has the model run `cxu.cancel(runId)` | [inferred] |
+| Resume | `ultra resume` or "continue" re-runs the cell with `runId`. Finished lanes are read from files, running ones adopted. After a restart, the restart rule and Stop guard drive it | Esc [verified-experiment 15 P2]; orphaned cell [verified-experiment 19, mock]; restart [inferred] |
+| Cancel | `ultra cancel` hands the model a cell that runs `cxu.cancel(runId)`: the run is marked cancelled and its children interrupted | [verified-experiment 19, mock: 3/3 children stopped] |
 | Hooks down | No instant banner on `ultra status` means the hooks are untrusted: run `cxu_admin.py doctor` | role-play when untrusted [verified-experiment 12] |
 
 ## 5. Discipline: by construction vs prose
@@ -213,7 +213,7 @@ held-out set), 100% of substantive turns (16; toy repo, n=50).
 | Esc | Cell dies, children finish; re-entry adopts via file (R≈9-10 s) or running (R≈80 s); 0 duplicates | [verified-experiment 15 P2 n=2 each]; 0.168.0 TUI untested |
 | Daemon update, drain within grace | Cell finishes, rc 0, no recovery turn | [verified-experiment 15 P1, 300 s, n=2] |
 | Daemon update past grace (SIGKILL) | In-flight children die; completed lanes reused; lost lanes revived by follow-up (~108.7k tokens/lane). Recovery turn re-ran the workflow only 2/5, hence the restart rule and Stop guard | kill/reuse [verified-experiment 15 P1 5/5]; rule and guard [inferred] |
-| Turn ends while the cell is alive | Nested calls stall (09); the Stop guard blocks once | [inferred] |
+| Turn ends while the cell is alive | Nested calls stall; each completes only while a later turn is active, and a `wait` on the cell lets it run. The Stop guard blocks once. If the model ignores that, `ultra resume` adopts the run and the old cell halts `superseded` (ADR 0018); `ultra cancel` stops it | [verified-experiment 19: `probe_stall`; `m2_live`, mock] |
 | Compaction | FULL re-injected; state on disk | [verified-experiment 16 13/13] |
 | Host suspend | Poll-tick heartbeat: each tick adds at most 30 s | failure [verified-experiment 16]; no `performance` global [verified-source, plan critique]; fix [inferred] (M1 unit test) |
 | Credential expiry | Children error and the runtime writes `paused`. The root's own next request fails too, so the user sees it after re-auth via the resume line or `ultra status`; resume by `runId` | child 401 → `paused`, root 401 → turn `failed` [verified-experiment 18, mock]; Bedrock missing/invalid-credential strings match `AUTH_RE` [verified-experiment 18]; a real expiry untested |
@@ -244,9 +244,10 @@ in a scratch home.
    its socket hash asserted not to be the user's.
 2. `cp ~/.codex/config.toml ~/.codex/config.toml.cxu-bak-$(date +%s)`.
 3. `python3 -I tools/cxu_admin.py install` prints a diff; `--apply`:
-   - copies the runtime to `~/.local/share/codex-ultra/runtime/<ver>/` (with `current` and a
-     manifest);
-   - appends a `# >>> codex-ultra` … `# <<< codex-ultra` block containing `[features.code_mode]`
+   - copies the runtime to `${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<ver>/` (with
+     `current` and a manifest);
+   - inserts a `# >>> codex-ultra` … `# <<< codex-ultra` block before the first table (ADR 0020),
+     containing `[features.code_mode]`
      (`enabled`, `default_exec_yield_time_ms = 1800000`) and `[features.multi_agent_v2]`
      (`enabled = true`, `non_code_mode_only = false`, `max_concurrent_threads_per_session = 9`,
      and the `root_agent_usage_hint_text`/`multi_agent_mode_hint_text` from the tested
@@ -260,7 +261,7 @@ in a scratch home.
    codex-ultra@codex-ultra-local` [verified-experiment 12 E9].
 5. Open a new TUI: in the "Hooks need review" dialog, inspect and press `t`; that is the consent.
    Exec-only use can instead run `cxu_admin.py trust --apply`, which shows a diff and makes a backup
-   first, once its hashes are re-validated on 0.168.0 (M2).
+   first; its hashes are valid on 0.167.1, 0.167.2 and 0.168.0 (report 19).
 6. `ultra status` should show the instant banner. Then run `cxu_admin.py doctor`, `ultra on`, and a
    small task.
 7. Optional: the user sets `shutdown_grace_seconds = 300`.
@@ -270,9 +271,11 @@ in a scratch home.
 - The only matcher is PreToolUse `collaborationspawn_agent`. SubagentStart/Stop and Stop are
   matcher-less, filter in code, and fire rarely.
 - agentmemory's PostToolUse is matcher-less and sync, and a matcher-less PostToolUse fires on nested
-  cell calls, `collaborationlist_agents` polls included [verified-experiment plan critique]. The
-  adaptive poll bounds it to about 12 per minute; M2 measures the cost with a stand-in.
-- Both plugins inject at SessionStart/UPS; that neither suppresses the other is [inferred] (M2).
+  cell calls, `collaborationlist_agents` polls and the runtime's own `exec_command` calls included
+  [verified-experiment plan critique, 19]. The adaptive poll sets the rate: about 120 calls a minute
+  for 10 s after a spawn, 30 a minute to 60 s, then 12 a minute [verified-experiment 19, stand-in].
+  agentmemory's own per-call time is not measured; M7 checks it on the real home.
+- Both plugins inject at SessionStart/UPS, and neither suppresses the other [verified-experiment 19, `probe_m2`].
 - `memories` stays untouched, and hooks skip the memory-consolidation agent.
 
 **Upgrade resilience (ADR 0015):**
@@ -285,7 +288,7 @@ in a scratch home.
 2. `codex plugin marketplace remove codex-ultra-local`.
 3. `cxu_admin.py uninstall --apply`: removes the managed block and our `[hooks.state]` rows, with a
    backup.
-4. `rm -rf ~/.local/share/codex-ultra /tmp/codex-ultra-$UID`.
+4. `rm -rf ${XDG_DATA_HOME:-~/.local/share}/codex-ultra /tmp/codex-ultra-$UID`.
 
 Verify: a diff against the pre-install backup shows only the user's own edits.
 
@@ -389,10 +392,10 @@ after the real-home install is a planning choice: the mode stays off by default 
 | Quality gain over solo unproven | [verified-experiment 12: at ceiling] | M3, M5; opt-in |
 | `code_mode`/`instant_interrupt` UnderDevelopment; the daemon auto-updates ~daily | [verified-source stages; verified-experiment 14 E-H] | doctor, surface check, self-check |
 | SIGKILL past grace loses in-flight work; restart overhead 130-273k tokens | [verified-experiment 15 P1] | re-execution; grace advice |
-| Restart rule and Stop guard compliance in recovery turns | [inferred] | M2, M6 |
+| Restart rule and Stop guard compliance in recovery turns | guard mechanics [verified-experiment 19, mock]; model compliance [inferred] | M2 real-model checks, M6 |
 | SubagentStop audit is n=1, 0.167.1 exec; `aggregated_output` truncation for large outputs | [verified-experiment C E2 n=1]; truncation [inferred] | M0, M4 (fails closed) |
-| agentmemory PostToolUse cost on nested calls; mid-run `ultra status` | firing [verified-experiment plan critique]; cost and status [inferred] | M2 |
-| Plugin trust hashes on 0.168.0 | `hooks.json` path re-validated (plan critique); plugin path open | M2 |
+| agentmemory PostToolUse cost on nested calls; mid-run `ultra status` | firing, call rate and mid-run status [verified-experiment 19, stand-in]; agentmemory's per-call time [inferred] | M7 |
+| Plugin trust hashes on 0.168.0 | [verified-experiment 19: valid on three binaries, offline and TUI writers] | doctor re-checks |
 | TUI Esc and exit on 0.168.0 | untested | M6 |
 | OpenAI direct provider (G8) | untested | out of scope |
 | FULL edits shift over-trigger | [inferred] | M2 |

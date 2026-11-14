@@ -87,10 +87,10 @@ def run_label(t):
 
 def rerun(t):
     return (f"If its exec cell is still running in this session, wait on it with "
-            f"`wait({{cell_id: \"<its cell id>\", yield_time_ms: 1800000}})`. Otherwise run the workflow cell again with "
-            f"`runId: '{t['runId']}'` added to the `cxu.main` options: finished agents are reused from its journal and "
-            f"running ones are adopted. If that cell is no longer in your context, its fn is saved in "
-            f"{t.get('runDir')}/script.js.")
+            f"`wait({{cell_id: \"ID\", yield_time_ms: 1800000}})`, ID being the cell id it reported. Otherwise run the "
+            f"workflow cell again with `runId: '{t['runId']}'` added to the `cxu.main` options: finished agents are "
+            f"reused from its journal and running ones are adopted. If that cell is no longer in your context, its fn "
+            f"is saved in {t.get('runDir')}/script.js.")  # no <, > or &: Codex escapes them in a Stop reason (report 19)
 
 
 def status_banner(st, t):
