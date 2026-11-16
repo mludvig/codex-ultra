@@ -40,11 +40,8 @@ Type these as a prompt in a Codex session:
 Each `codex exec` call is a new session. There, use `ultra default on` or the `ultracode` keyword.
 
 **How these are answered:**
-- `on`, `off`, `default` and `status` never reach the model, so they cost 0 tokens. A hook answers each with a one-line banner:
-  - app-server clients show the banner;
-  - `codex exec` prints only `hook: UserPromptSubmit Blocked`;
-  - the TUI is untested.
-- The same commands sent while a workflow runs still take effect, but the model answers them in one sentence.
+- A hook applies `on`, `off`, `default` and `status` and hands the model a one-line banner. The model repeats it in one sentence and does nothing else, at the cost of one model request (ADR 0021). On the real model this held for 12 of 12 toggles.
+- The same commands sent while a workflow runs work the same way, and the model then goes back to waiting on the run.
 - `resume` and `cancel` give the model an instruction when the session has an unfinished run.
 
 **While a workflow runs:**
@@ -85,8 +82,10 @@ codex plugin marketplace add "$PWD/marketplace"
 codex plugin add codex-ultra@codex-ultra-local
 python3 -I tools/cxu_admin.py trust --apply     # or, in the TUI (untested): trust all 5 hooks under "Hooks need review"
 python3 -I tools/cxu_admin.py doctor            # read-only check: every line should say ok
-codex exec 'ultra status'                       # returns at once, 0 tokens: "hook: UserPromptSubmit Blocked"
+codex exec 'ultra status'                       # one sentence quoting the hook: mode, default for new sessions, latest run
 ```
+
+**Updating after a `git pull`.** Run `codex plugin add codex-ultra@codex-ultra-local` again: it refreshes the cached copy even when the version is unchanged. Then run `cxu_admin.py trust --apply`, because a changed hook file no longer matches its trust row, and `doctor`.
 
 **What `install` changes.** These changes apply to every session in that Codex home, even with the mode off:
 - It copies the runtime to `${XDG_DATA_HOME:-~/.local/share}/codex-ultra/`.

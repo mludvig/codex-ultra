@@ -158,7 +158,7 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 |---|---|---|
 | SessionStart {startup,clear,fork,compact} | If the mode is on: FULL with `additionalContextLimit: 0`, plus one line for an unfinished run. The version line moved to `cxu_admin.py doctor` | 13/13 re-injected; 63/63 requests with exactly 1 FULL [verified-experiment 16 E2]; with the shipped FULL on the real model, 16/16 re-injected and 40/40 root requests with exactly 1 FULL [verified-experiment 20] |
 | SessionStart {resume} | Skip if `<!-- cxu:full v1 -->` is present since the last compaction | 27/27 [verified-experiment 16]; 6/6 `exec resume` turns added no second copy [verified-experiment 20] |
-| UserPromptSubmit | Toggles blocked with a reason (0 tokens). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. A steer is never blocked (ADR 0019). Skips children, guardian and memory agents. `lastUserPromptAt` moves to M8 (ADR 0013) | [verified-experiment 12; 14 E-I]; a blocked `ultra on` puts FULL on the next turn, toggles reach the model 0 times [verified-experiment 19, mock] |
+| UserPromptSubmit | Never blocks (ADR 0021): a toggle passes through with its banner for the model to relay (1 request). `ultra resume/cancel` pass through. `ultracode` keyword (quote- and path-aware). SPARSE every 10, EXIT once. ≤1 injection per `turn_id`. A steer is never blocked (ADR 0019). Skips children, guardian and memory agents. `lastUserPromptAt` moves to M8 (ADR 0013) | [verified-experiment 12; 14 E-I]; `ultra on` puts FULL on the same turn, each toggle is 1 root request [verified-experiment 21, mock]; 12/12 relayed in one sentence with no tool call [verified-experiment 21, real] |
 | SubagentStart | CHILD text, for runtime children only: the child rollout's first line names a `names/<task>` record. `agents/<agent_id>` moves to M4 | [verified-experiment 12 E7, C E4 n=1]; runtime children 3/3, ad-hoc child 0, on three binaries [verified-experiment 19, mock] |
 | PreToolUse [`collaborationspawn_agent`] | ADR 0007 | 0 grandchildren [verified-experiment 15, 19]; a deny rejects the nested cell call's promise [verified-experiment 19] |
 | SubagentStop (no matcher; `agent_type` is `default`), from M4 | ADR 0008 audit against `CommandExecution` records: ≤2 blocks, then `audit/<task>.json` | [verified-source hooks/src/schema.rs:606-624]; fields and records on 0.168.0 [verified-experiment plan critique n=2]; block-and-repair [verified-experiment C E2 n=1] |
@@ -179,7 +179,7 @@ your scratch dir; never launch `codex` (13).
 
 | Action | Behaviour | Evidence |
 |---|---|---|
-| On/off | `ultra on` / `ultra off` gives an instant banner at 0 tokens. `ultra default on\|off` sets new sessions. The default is **off** (ADR 0014) | [verified-experiment 12] |
+| On/off | `ultra on` / `ultra off`: the model relays the hook's banner in one sentence (1 request, ADR 0021). `ultra default on\|off` sets new sessions. The default is **off** (ADR 0014) | [verified-experiment 12] |
 | One turn | `ultracode` in a prompt gives that turn only FULL+KEYWORD | [verified-experiment 16]; matcher [inferred] |
 | Run | Ask substantively and the model writes one cell. The TUI shows `• Started /root/<label>_…` / `• Completed …` and child items (Alt+←/→, 09 E4). Trivial turns stay solo (3% over-trigger in 16; 0/84 with the shipped FULL) | [verified-experiment 09, 16, 20] |
 | Progress | TUI items. `ultra status` shows the mode, run, phase, counts (`progress.json`) and doctor state | idle [verified-experiment 12]; mid-run, typed and as a steer [verified-experiment 19, mock] |
@@ -188,7 +188,7 @@ your scratch dir; never launch `codex` (13).
 | Results | The answer is written from `report.md`: grades, refutations, gaps, caps, with links. Never just "ok" | fidelity [inferred] (M5) |
 | Resume | `ultra resume` or "continue" re-runs the cell with `runId`. Finished lanes are read from files, running ones adopted. After a restart, the restart rule and Stop guard drive it | Esc [verified-experiment 15 P2]; orphaned cell [verified-experiment 19, mock]; restart [inferred] |
 | Cancel | `ultra cancel` hands the model a cell that runs `cxu.cancel(runId)`: the run is marked cancelled and its children interrupted | [verified-experiment 19, mock: 3/3 children stopped] |
-| Hooks down | No instant banner on `ultra status` means the hooks are untrusted: run `cxu_admin.py doctor` | role-play when untrusted [verified-experiment 12] |
+| Hooks down | `cxu_admin.py doctor`. An `ultra status` reply without the hook's facts (default, run ID) hints the hooks are untrusted, but a model can invent them (ADR 0021) | role-play when untrusted [verified-experiment 12] |
 
 ## 5. Discipline: by construction vs prose
 
@@ -382,7 +382,7 @@ after the real-home install is a planning choice: the mode stays off by default 
 | **M4** | Discipline layer: claims, audit, scout, Gate, critic, ledger, `report.md` | planted false "tests pass" refuted or downgraded ≥9/10; planted wrong quote fails 10/10; a claim whose command ran inside an exec cell passes the audit; 0-command verifier `inconclusive`; UNGATED stamp | no |
 | **M5** | Full eval: 3 classes × ≥10 tasks × S/U/G | PREREG metrics with CIs; ship and gate-keep decisions; grade fidelity ≥95%, otherwise add the Stop honesty check | no |
 | **M6** | Durability on 0.168.0+, TUI against a scratch managed daemon | n≥5 each: Esc, SIGTERM at 60 s, Stop guard in a recovery turn, TUI exit; 300 s grace n=2 | no |
-| **M7** | **Real-home install** (§7) | `doctor` green; banner at 0 tokens; one real task; agentmemory still logs; uninstall rehearsed | **YES**: config edit, trust `t`, `~/.local/share`, grace |
+| **M7** | **Real-home install** (§7) | `doctor` green; `ultra status` relays the banner; one real task; agentmemory still logs; uninstall rehearsed | **YES**: config edit, trust `t`, `~/.local/share`, grace |
 | **M8** | `writes:true`: planner, plan critique, `awaiting_confirmation`, implementers on disjoint files, review. Built after M4; not gated by the eval (user decision, 2026-11-14) | stops at `awaiting_confirmation`; same-turn `confirmed:true` refused; a new turn reuses the journal; a verifier runs the tests | yes (real repos) |
 | (v2) | Background host (B's runner plus socket delivery) | only if M5 shows value; n≥3 restart survival | **yes** (sockets) |
 

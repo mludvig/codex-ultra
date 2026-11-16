@@ -1,6 +1,6 @@
 # 0019. UserPromptSubmit never blocks a steer
 
-- Status: Accepted (2026-11-14)
+- Status: Accepted (2026-11-14). "Only a new turn may be blocked" is superseded by ADR 0021 (2026-11-16): UPS now never blocks.
 - Date: 2026-11-14
 
 ## Context

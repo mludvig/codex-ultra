@@ -40,6 +40,18 @@ def daemon_socket(home):
     return f'/tmp/codex-daemon-{os.getuid()}/' + hashlib.sha256(link.encode()).hexdigest()
 
 
+def sandbox_path(binary, base):
+    """PATH with a codex-linux-sandbox alias for binary. Codex makes no alias for a CODEX_HOME under /tmp, so a sandboxed
+    command fails with `bwrap: execvp codex-linux-sandbox` unless the caller's PATH already holds one (report 21, finding 2)."""
+    d = os.path.join(base, 'sandbox-bin')
+    os.makedirs(d, exist_ok=True)
+    link = os.path.join(d, 'codex-linux-sandbox')
+    if os.path.lexists(link):
+        os.unlink(link)
+    os.symlink(os.path.realpath(binary), link)
+    return d + os.pathsep + os.environ.get('PATH', '')
+
+
 def assert_scratch_home(home):
     """Refuse any home that is not a fresh scratch dir or whose socket could be the user's."""
     real = os.path.realpath(home)
@@ -59,14 +71,19 @@ def assert_socket_is_scratch(home):
 
 
 def strip_user_config(text, model_provider=None):
-    """User config minus [mcp_servers*] and [hooks*] tables, with memories off."""
-    out, skip = [], False
+    """User config minus [mcp_servers*] and [hooks*] tables and the user's own codex-ultra install (its managed
+    block, marketplace and plugin tables), with memories off. A scratch home then installs codex-ultra itself."""
+    out, skip, block = [], False, False
     for line in text.splitlines(keepends=True):
+        if line.rstrip() in (MANAGED_BLOCK.splitlines()[0], MANAGED_BLOCK.splitlines()[-1]):
+            block = line.startswith('# >>>')
+            continue
         m = re.match(r'^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$', line)
         if m:
-            name = m.group(1).strip().strip('"')
-            skip = name.startswith('mcp_servers') or name.startswith('hooks')
-        if skip:
+            name = m.group(1).strip()
+            skip = name.strip('"').startswith(('mcp_servers', 'hooks')) or \
+                name in ('marketplaces.codex-ultra-local', 'plugins."codex-ultra@codex-ultra-local"')
+        if skip or block:
             continue
         if re.match(r'^\s*memories\s*=', line):
             line = 'memories = false\n'

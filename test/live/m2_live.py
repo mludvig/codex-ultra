@@ -37,6 +37,8 @@ FULL = open(os.path.join(REPO, 'marketplace', 'plugins', 'codex-ultra', 'text', 
 LOADER = next(ln for ln in FULL.splitlines() if ln.startswith('const cxu = await'))
 ROOT, FRAME = 'CXU-M2-ROOT', L.FRAME
 STEER_CTX = 'is a codex-ultra command and is already handled'
+TOGGLE_CTX = STEER_CTX + ': '  # ADR 0021: a typed toggle reaches the model with its banner and this note
+TOGGLE_END = 'take no other action this turn'
 STOP_REASON = 'but you are ending your turn'
 MARKS = {'FULL': '<!-- cxu:full v1 -->', 'EXIT': 'codex-ultra mode is now OFF', 'SPARSE': 'codex-ultra mode is still ON',
          'KEYWORD': 'opting this turn into', 'CHILD': 'You are a worker sub-agent started by a codex-ultra workflow',
@@ -113,7 +115,9 @@ class Mock:
             with self.lock:
                 self.reviews.append(msgs[-1][1][-400:])
             return 'reviewer', None, M.msg('not an assessment')
-        anchors = [(i, t) for i, t in msgs if ROOT in t or TYPED.search(t)]
+        anchors = [(i, t) for i, t in msgs if ROOT in t or TYPED.search(t) or TOGGLE_END in t]
+        if anchors and TOGGLE_END in anchors[-1][1]:  # a typed toggle: relay the banner, start nothing
+            return 'root', 'toggle', M.msg(line_with(anchors[-1][1], TOGGLE_CTX).split(TOGGLE_CTX, 1)[1])
         if anchors:  # the root: the latest prompt of ours, or the hook's resume/cancel directive
             i, t = anchors[-1]
             m = TYPED.search(t)
@@ -233,7 +237,8 @@ class Env:
     def server(self):
         self.nsrv += 1
         return appserver.AppServer(self.binary, self.home, self.work, f'{self.base}/rpc{self.nsrv}',
-                                   env={'CXU_MOCK_KEY': 'mock', 'XDG_DATA_HOME': self.xdg})
+                                   env={'CXU_MOCK_KEY': 'mock', 'XDG_DATA_HOME': self.xdg,
+                                        'PATH': scratch.sandbox_path(self.binary, self.base)})
 
     def thread(self):
         return self.srv.rpc('thread/start', {'cwd': self.work, 'sandbox': 'workspace-write', 'approvalPolicy': 'on-request'})['thread']['id']
@@ -252,9 +257,10 @@ class Env:
         with self.srv.cv:
             notes = self.srv.notes[mk:]
         hits = [(n.get('method'), s) for n in notes for s in strings(n.get('params')) if 'codex-ultra:' in s]
-        r = {'cmd': cmd, 'turn': tu.get('status'), 'requests': sum(q['role'] == 'root' for q in self.mock.reqs[n0:]),
-             'usage_notes': sum(n.get('method') == 'thread/tokenUsage/updated' for n in notes),
-             'banner': hits[0][1] if hits else None, 'via': sorted({m for m, _ in hits})}
+        new = self.mock.reqs[n0:]
+        r = {'cmd': cmd, 'turn': tu.get('status'), 'requests': sum(q['role'] == 'root' for q in new),
+             'toggle_requests': sum(q['tag'] == 'toggle' for q in new),
+             'banner': hits[-1][1] if hits else None, 'via': sorted({m for m, _ in hits})}
         self.toggles.append(r)
         return r
 
@@ -287,7 +293,7 @@ def brief(text):
 
 
 def case_mode(E):
-    """Toggles, and what the model sees: FULL after a blocked `ultra on`, resume de-dupe, EXIT, keyword, default, SPARSE."""
+    """Toggles, and what the model sees: FULL from `ultra on`, resume de-dupe, EXIT, keyword, default, SPARSE."""
     tid = E.thread()
     E.toggle(tid, 'ultra status')
     E.toggle(tid, 'ultra on')
@@ -309,7 +315,7 @@ def case_mode(E):
             5: {'FULL': 2, 'EXIT': 2}, 6: {'FULL': 1, 'EXIT': 0}, 15: {'SPARSE': 0}, 16: {'SPARSE': 1, 'FULL': 1}}
     good = lambda i: bool(m[i]) and all(m[i].get(k) == v for k, v in want[i].items())
     show = lambda *ii: '; '.join(f'#{i} {({k: m[i].get(k) for k in want[i]})}' for i in ii)
-    return {'mode.on': ok(good(1), 'after a blocked `ultra on`: ' + show(1)),
+    return {'mode.on': ok(good(1), 'after `ultra on`: ' + show(1)),
             'mode.resume': ok(good(2), 'after app-server restart + thread/resume: ' + show(2)),
             'mode.off': ok(good(3), show(3)),
             'mode.keyword': ok(good(4) and good(5), 'mode off, keyword turn then a plain turn: ' + show(4, 5)),
@@ -408,7 +414,7 @@ def case_orphan(E):
     want = [f'R({t})' for t in WF['stopleave']]
     return {'stop.once': ok(tu.get('status') == 'completed' and rec.get('status') == 'running' and E.last_marks('stopleave').get('STOP') == 1,
                             f'turn={tu.get("status")} run={rec.get("status")} blocks={E.last_marks("stopleave").get("STOP")}'),
-            'status.midrun': ok(st['requests'] == 0 and all(s in (st['banner'] or '') for s in ('running', "phase 'Work'", 'agents 3')),
+            'status.midrun': ok(st['requests'] == 1 and all(s in (st['banner'] or '') for s in ('running', "phase 'Work'", 'agents 3')),
                                 f'{st["banner"]!r}'),
             'resume.adopt': ok(tu2.get('status') == 'completed' and b.get('status') == 'completed' and b.get('runId') == rec.get('runId')
                                and full.get('result') == want and len(names) == 3 and types.count('started') == 3,
@@ -466,10 +472,10 @@ def run_binary(binary, label, only):
             for k, v in r.items():
                 (extra if k.startswith('_') else res)[k] = v
         tg = E.toggles
-        res['toggle.zero'] = ok(tg and all(x['requests'] == 0 and x['usage_notes'] == 0 for x in tg),
-                                f'{len(tg)} toggles; requests {sum(x["requests"] for x in tg)}, token-usage notes '
-                                f'{sum(x["usage_notes"] for x in tg)}, turns {sorted({x["turn"] for x in tg})}, '
-                                f'banner via {sorted({m for x in tg for m in x["via"]})}')
+        res['toggle.one'] = ok(tg and all(x['requests'] == 1 and x['toggle_requests'] == 1 and x['turn'] == 'completed' for x in tg),
+                               f'{len(tg)} toggles; root requests {[x["requests"] for x in tg]}, answered as a toggle '
+                               f'{sum(x["toggle_requests"] for x in tg)}, turns {sorted({x["turn"] for x in tg})}, '
+                               f'banner via {sorted({m for x in tg for m in x["via"]})}')
         res['toggle.banner'] = ok(all(x['banner'] and BANNER[x['cmd']] in x['banner'] for x in tg),
                                   '; '.join(f'{x["cmd"]}: {(x["banner"] or "")[:70]!r}' for x in tg[:5]))
         res['noapproval'] = ok(not E.mock.reviews, f'{len(E.mock.reviews)} escalated')

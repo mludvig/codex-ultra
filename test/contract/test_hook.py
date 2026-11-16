@@ -91,7 +91,7 @@ def test_mode_off_by_default_injects_nothing(E):
 
 def test_default_on_gives_full_at_startup_and_resume_dedupes(E):
     out = E.prompt('ultra default on')
-    assert blocked(out) and 'new sessions now start with the mode on' in out['reason']
+    assert not blocked(out) and 'new sessions now start with the mode on' in ctx(out)
     E.sid = str(uuid.uuid4())  # a new session
     assert ctx(E.hook('SessionStart', source='startup')) == FULL
     assert '<!-- cxu:full v1 -->' in FULL
@@ -109,17 +109,22 @@ def test_resume_line_names_an_unfinished_run(E):
     assert E.hook('SessionStart', source='resume') is None
 
 
-# ---------------- UserPromptSubmit: toggles ----------------
+# ---------------- UserPromptSubmit: toggles (ADR 0021: never blocked, the model relays the banner) ----------------
+def note(banner):
+    return (f"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: {banner} "
+            "Tell the user this in one sentence and take no other action this turn.")
+
+
 def test_on_off_status_banners_and_cadence(E):
     out = E.prompt('ultra on')
-    assert blocked(out) and out['reason'] == 'codex-ultra: mode ON for this session.' and ctx(out) == FULL
+    assert not blocked(out) and ctx(out) == FULL + '\n\n' + note('codex-ultra: mode ON for this session.')
     out = E.prompt('ULTRA status.')
-    assert blocked(out) and out['reason'].startswith('codex-ultra: mode ON for this session (new sessions: off). No workflow run')
-    assert ctx(out) == ''
+    assert not blocked(out) and ctx(out) == note('codex-ultra: mode ON for this session (new sessions: off). '
+                                                 'No workflow run in this session.')
     outs = [E.prompt(f'task {i}') for i in range(11)]
     assert [ctx(o) for o in outs[:10]] == [''] * 10 and ctx(outs[10]) == TXT['SPARSE']  # SPARSE at the 11th prompt
     out = E.prompt('$ultra off')
-    assert blocked(out) and out['reason'] == 'codex-ultra: mode OFF for this session.' and ctx(out) == TXT['EXIT']
+    assert not blocked(out) and ctx(out) == TXT['EXIT'] + '\n\n' + note('codex-ultra: mode OFF for this session.')
     assert E.prompt('next') is None  # EXIT only once
 
 
@@ -127,8 +132,9 @@ def test_status_shows_phase_and_counts_from_progress(E):
     run_dir = E.thread('running')
     (run_dir / 'progress.json').write_text(json.dumps({'phase': 'Review', 'counts': {'agents': 5, 'ok': 2, 'failed': 0, 'running': 3}}))
     out = E.prompt('ultra status')
-    assert out['reason'] == ("codex-ultra: mode OFF for this session (new sessions: off). Latest workflow run wf_abc (rev): "
-                             "running, phase 'Review', agents 5, ok 2, failed 0, running 3.")
+    assert ctx(out) == note("codex-ultra: mode OFF for this session (new sessions: off). Latest workflow run wf_abc (rev): "
+                            "running, phase 'Review', agents 5, ok 2, failed 0, running 3.")
+    assert 'resume waiting' not in ctx(out)  # a typed toggle must not send the model to wait on an orphaned cell
 
 
 def test_steer_is_never_blocked(E):
@@ -156,10 +162,10 @@ def test_steer_on_defers_full_to_the_next_turn(E):
     assert ctx(E.prompt('next')) == FULL
 
 
-def test_resume_and_cancel_pass_through_with_a_run_and_block_without(E):
+def test_resume_and_cancel_pass_through_with_a_run_and_relay_a_banner_without(E):
     out = E.prompt('ultra resume')
-    assert blocked(out) and out['reason'] == 'codex-ultra: no unfinished workflow run in this session.'
-    assert blocked(E.prompt('ultra cancel'))
+    assert not blocked(out) and ctx(out) == note('codex-ultra: no unfinished workflow run in this session.')
+    assert 'no unfinished workflow run' in ctx(E.prompt('ultra cancel'))
     run_dir = E.thread('incomplete')
     out = E.prompt('ultra resume')
     assert not blocked(out)

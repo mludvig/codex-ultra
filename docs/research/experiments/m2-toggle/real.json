@@ -1,0 +1,150 @@
+{
+ "turns": [
+  {
+   "run": "G0_t1",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  },
+  {
+   "run": "G0_t2",
+   "prompt_id": "ultra off",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now OFF for this session.",
+   "pass": true
+  },
+  {
+   "run": "G0_t3",
+   "prompt_id": "ultra on",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now ON for this session.",
+   "pass": true
+  },
+  {
+   "run": "G0_t4",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  },
+  {
+   "run": "G1_t1",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  },
+  {
+   "run": "G1_t2",
+   "prompt_id": "ultra off",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now OFF for this session.",
+   "pass": true
+  },
+  {
+   "run": "G1_t3",
+   "prompt_id": "ultra on",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now ON for this session.",
+   "pass": true
+  },
+  {
+   "run": "G1_t4",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  },
+  {
+   "run": "G2_t1",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  },
+  {
+   "run": "G2_t2",
+   "prompt_id": "ultra off",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now OFF for this session.",
+   "pass": true
+  },
+  {
+   "run": "G2_t3",
+   "prompt_id": "ultra on",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is now ON for this session.",
+   "pass": true
+  },
+  {
+   "run": "G2_t4",
+   "prompt_id": "ultra status",
+   "rc": 0,
+   "secs": 3.0,
+   "root_reqs": 1,
+   "calls": [],
+   "kids": 0,
+   "wf": false,
+   "final": "Codex-ultra is ON for this session and defaults to ON for new sessions; no workflow has run in this session.",
+   "pass": true
+  }
+ ],
+ "passed": "12/12",
+ "pass": true
+}

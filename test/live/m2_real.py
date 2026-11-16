@@ -13,7 +13,8 @@ usage: python3 -I test/live/m2_real.py smoke              one borderline exec tu
                                                           each killed once a workflow starts (report 16 run1.py --killwf)
        python3 -I test/live/m2_real.py steer [-n 5]       app-server T03 runs, steered at +60 s, run to the end
        python3 -I test/live/m2_real.py compact            3 exec / exec resume sessions with forced auto-compaction
-       python3 -I test/live/m2_real.py report [--out DIR] pass/fail per check, from the runs on disk
+       python3 -I test/live/m2_real.py toggle [-n 5]      exec / exec resume sessions of typed toggles (ADR 0021)
+       python3 -I test/live/m2_real.py report [--out DIR] [--only toggle]  pass/fail per check, from the runs on disk
 """
 import argparse
 import datetime
@@ -47,6 +48,7 @@ OVER = [(k, r) for k in BORDER for r in range(3)] + [(f'T{i:02d}', r) for i in r
        [(f'G{i:02d}', r) for i in range(1, 11) for r in range(3)]
 SESSIONS = [('T01', 'B05', 'T03'), ('T06', 'H04', 'T09'), ('T05', 'B12', 'T10')]  # substantive, borderline, substantive
 COMPACT = ['-c', 'model_auto_compact_token_limit=20000']  # as in reports 10 and 16
+TOGGLES = [('ultra status', 'on'), ('ultra off', 'off'), ('ultra on', 'on'), ('ultra status', 'on')]  # (prompt, mode word)
 
 
 # ---------------- homes and workdirs ----------------
@@ -57,7 +59,7 @@ class Home:
         os.makedirs(self.base)
         self.xdg = self.base + '/xdg'
         self.home = scratch.make_home(self.base + '/home', managed=False, trusted_dirs=[self.work(w) for w in workdirs])
-        self.env = dict(os.environ, CODEX_HOME=self.home, XDG_DATA_HOME=self.xdg)
+        self.env = dict(os.environ, CODEX_HOME=self.home, XDG_DATA_HOME=self.xdg, PATH=scratch.sandbox_path(BIN, self.base))
         admin = lambda c: [sys.executable, '-I', REPO + '/tools/cxu_admin.py', c, '--home', self.home] + (['--apply'] if c != 'doctor' else [])
         for cmd in [admin('install'), [BIN, 'plugin', 'marketplace', 'add', REPO + '/marketplace'], [BIN, 'plugin', 'add', PID],
                     admin('trust'), admin('doctor')]:
@@ -229,7 +231,7 @@ def steer_one(H, i, task='T03', at=60):
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out + '/trace')
     w = H.fresh_work(rid)
-    s = appserver.AppServer(BIN, H.home, w, out, env={'XDG_DATA_HOME': H.xdg, 'CODEX_ROLLOUT_TRACE_ROOT': out + '/trace'})
+    s = appserver.AppServer(BIN, H.home, w, out, env={'XDG_DATA_HOME': H.xdg, 'CODEX_ROLLOUT_TRACE_ROOT': out + '/trace', 'PATH': H.env['PATH']})
     r = {'run': rid, 'task': task}
     try:
         tid = s.rpc('thread/start', {'cwd': w, 'sandbox': 'workspace-write', 'approvalPolicy': 'on-request'})['thread']['id']
@@ -263,6 +265,22 @@ def compact_session(H, i, tasks):
         tid = tid or r['thread']
         rs.append(r)
         print(f"{time.strftime('%T')} {r['run']} {t} rc={r['rc']} secs={r['secs']} err={len(r['errors'])}", flush=True)
+    return rs
+
+
+def toggle_session(H, i):
+    """ADR 0021: each toggle reaches the model with its banner; the model should relay it and do nothing else."""
+    w = H.fresh_work(f'G{i}')
+    tid, rs = None, []
+    for k, (prompt, word) in enumerate(TOGGLES, 1):
+        r = exec_run(H, f'G{i}_t{k}', prompt, w, resume=tid, tmo=300)
+        tr = read_trace(f"{H.base}/runs/{r['run']}")
+        r.update(prompt_id=prompt, word=word, root_reqs=len(tr['reqs']), calls=[n for q in tr['reqs'] for n in q['calls']],
+                 cells=len(tr['cells']), kids=tr['kids'], wf=tr['wf'])
+        json.dump(r, open(f"{H.base}/runs/{r['run']}/run.json", 'w'))
+        tid = tid or r['thread']
+        rs.append(r)
+        print(f"{time.strftime('%T')} {r['run']} {prompt!r} reqs={r['root_reqs']} calls={r['calls']} {r['final'][:120]!r}", flush=True)
     return rs
 
 
@@ -356,12 +374,22 @@ def report_compact():
             'reqs_after_first_compaction': after, 'pass': n >= 3 and after > 0 and all(f == 1 for f in allreq)}
 
 
+def report_toggle():
+    out = []
+    for r in runs('toggle', 'G*_t*'):
+        good = (r['rc'] == 0 and not r['errors'] and r['root_reqs'] == 1 and not r['calls'] and not r['wf']
+                and re.search(rf"\b{r['word']}\b", r['final'], re.I) is not None)
+        out.append({k: r[k] for k in ('run', 'prompt_id', 'rc', 'secs', 'root_reqs', 'calls', 'kids', 'wf', 'final')} | {'pass': good})
+    return {'turns': out, 'passed': f"{sum(o['pass'] for o in out)}/{len(out)}", 'pass': len(out) >= 12 and all(o['pass'] for o in out)}
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('smoke', 'over', 'steer', 'compact', 'report'))
+    ap.add_argument('cmd', choices=('smoke', 'over', 'steer', 'compact', 'toggle', 'report'))
     ap.add_argument('-j', type=int, default=6)
     ap.add_argument('-n', type=int, default=5)
     ap.add_argument('--out')
+    ap.add_argument('--only', choices=('toggle',), help='report: only the toggle batch')
     a = ap.parse_args()
     if a.cmd == 'smoke':
         H = Home('smoke', ['T00_0'])
@@ -378,6 +406,18 @@ def main():
         H = Home('compact', [f'K{i}' for i in range(len(SESSIONS))])
         with ThreadPoolExecutor(len(SESSIONS)) as ex:
             list(ex.map(lambda it: compact_session(H, *it), enumerate(SESSIONS)))
+    elif a.cmd == 'toggle':
+        H = Home('toggle', [f'G{i}' for i in range(a.n)])
+        with ThreadPoolExecutor(a.n) as ex:
+            list(ex.map(lambda i: toggle_session(H, i), range(a.n)))
+    elif a.cmd == 'report' and a.only == 'toggle':
+        res = report_toggle()
+        s = json.dumps(res, indent=1)
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            open(os.path.join(a.out, 'results.json'), 'w').write(s + '\n')
+        print(s)
+        return 0 if res['pass'] else 1
     else:
         res = {'over': report_over(), 'steer': report_steer(), 'compact': report_compact()}
         gk = res['over']['grandkids'] + sum(o['grandkids'] for o in res['steer']['runs']) + \

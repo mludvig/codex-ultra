@@ -166,11 +166,11 @@ def session_start(inp, st):
     if t and t.get('status') in UNFINISHED:  # ADR-0012: resume line
         ctx.append(f"codex-ultra: {run_label(t)} in this session is {t['status']}; "
                    f"`ultra resume` continues it and `ultra cancel` stops it.")
-    return ctx, None
+    return ctx
 
 
 def toggle(cmd, st, sid, steer):
-    """(banner, context). A banner is shown to the user; context goes to the model instead (resume/cancel)."""
+    """(banner, context). The hook hands a banner to the model to relay; resume/cancel give it a directive instead."""
     t, _ = thread_run(sid)
     live = t if t and t.get('status') in UNFINISHED else None
     ctx = []
@@ -203,22 +203,23 @@ def toggle(cmd, st, sid, steer):
 
 def user_prompt(inp, st):
     if inp.get('agent_id'):
-        return [], None  # a child's prompt
+        return []  # a child's prompt
     prompt = inp.get('prompt') or ''
     tid = inp.get('turn_id')
     steer = tid in st['turns']  # ADR-0019: a steer runs UPS with its turn's id; blocking it ends the turn
     if not steer:
         st['turns'] = (st['turns'] + [tid])[-32:]
     m = TOGGLE.match(prompt)
-    if m:
+    if m:  # ADR-0021: a toggle reaches the model with its banner; it is never blocked
         banner, ctx = toggle(' '.join(m.group(1).lower().split()), st, inp['session_id'], steer)
-        if banner and steer:
-            return [f"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: {banner} "
-                    "Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it."], None
-        return ctx, banner
+        if banner:
+            ctx.append(f"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: {banner} "
+                       + ("Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it."
+                          if steer else "Tell the user this in one sentence and take no other action this turn."))
+        return ctx
     ctx = []
     if steer:
-        return ctx, None  # at most one injection per turn
+        return ctx  # at most one injection per turn
     kw = has_keyword(prompt)
     if st['on'] or kw:
         if not st['entered']:
@@ -233,7 +234,7 @@ def user_prompt(inp, st):
     elif st['entered']:
         ctx.append(text('EXIT'))
         st['entered'] = False
-    return ctx, None
+    return ctx
 
 
 def deny(reason):
@@ -291,13 +292,10 @@ def main():
     before = json.dumps(st)
     out = None
     if ev in ('SessionStart', 'UserPromptSubmit', 'SubagentStart'):
-        ctx, block = (session_start(inp, st) if ev == 'SessionStart' else user_prompt(inp, st) if ev == 'UserPromptSubmit'
-                      else (subagent_start(inp), None))
-        out = {}
+        ctx = (session_start(inp, st) if ev == 'SessionStart' else user_prompt(inp, st) if ev == 'UserPromptSubmit'
+               else subagent_start(inp))
         if ctx:
-            out['hookSpecificOutput'] = {'hookEventName': ev, 'additionalContext': '\n\n'.join(ctx)}
-        if block:
-            out['decision'], out['reason'] = 'block', block
+            out = {'hookSpecificOutput': {'hookEventName': ev, 'additionalContext': '\n\n'.join(ctx)}}
     elif ev == 'PreToolUse':
         out = pre_tool_use(inp, st)
     elif ev == 'Stop':

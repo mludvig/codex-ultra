@@ -1,6 +1,6 @@
 # 0006. Standing mode via plugin hooks, using the report-16 v2 mode text
 
-- Status: Accepted (2026-11-14)
+- Status: Accepted (2026-11-14). The 0-token toggles and the banner tripwire are superseded by ADR 0021 (2026-11-16).
 - Date: 2026-11-13
 
 ## Context
