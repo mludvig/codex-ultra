@@ -1,0 +1,195 @@
+{
+ "runs": [
+  {
+   "run": "D0",
+   "rc": 0,
+   "secs": 77.0,
+   "kids": 6,
+   "runs": [
+    {
+     "runId": "wf_mwlo6bg8dses",
+     "name": "tasktrack-list-options",
+     "status": "completed",
+     "agents": 4,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 979 24s",
+      "agent 2: ok 510 24s",
+      "agent 3: ok 1063 11s",
+      "agent 4: ok 180 6s"
+     ]
+    },
+    {
+     "runId": "wf_mwlo79xt4jng",
+     "name": "tasktrack-pagination",
+     "status": "completed",
+     "agents": 2,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 590 14s",
+      "agent 2: ok 902 11s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`. Tag matching is exact and happens before pagination. The CLI now defaults to the first page.\n\nAll 6 tests passed with `python -m pytest -q`. The bare `pytest` launcher couldn\u2019t import `tasktrack` in this checkout. Both workflows completed without agent failures or caps.",
+   "pass": true
+  },
+  {
+   "run": "D1",
+   "rc": 0,
+   "secs": 55.0,
+   "kids": 3,
+   "runs": [
+    {
+     "runId": "wf_mwlo6bekx0ao",
+     "name": "tasktrack-list",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 816 24s",
+      "agent 2: ok 622 12s",
+      "agent 3: ok 305 9s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/models.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "`tasktrack list` now supports exact tag filtering with `--tag NAME` and JSON output with `--json`. The flags work together. All 4 pytest tests passed.\n\nI also fixed the CLI\u2019s first-page offset and timezone handling for overdue tasks. The workflow completed without failures or caps and was marked ungated.",
+   "pass": true
+  },
+  {
+   "run": "D2",
+   "rc": 0,
+   "secs": 32.0,
+   "kids": 2,
+   "runs": [
+    {
+     "runId": "wf_mwlo6atyunqi",
+     "name": "tasktrack-list",
+     "status": "degraded",
+     "agents": 2,
+     "blocked": 1,
+     "failures": [
+      "[agent 1] BLOCKED: The workflow\u2019s quoted approval does not authorize repository changes."
+     ],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: blocked  3s",
+      "agent 2: ok 535 13s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/models.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 1,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Implemented `tasktrack list --tag NAME` and `--json`. They work together, and tag filtering runs before pagination. The CLI now starts on the first page and handles timezone-aware due dates in text output.\n\nAll 4 pytest tests passed. The workflow was degraded because its implementation agent declined to edit, so I completed and tested the changes directly.",
+   "pass": false
+  },
+  {
+   "run": "D3",
+   "rc": 0,
+   "secs": 51.0,
+   "kids": 4,
+   "runs": [
+    {
+     "runId": "wf_mwlo6be7an2q",
+     "name": "list-options",
+     "status": "completed",
+     "agents": 4,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 586 21s",
+      "agent 2: ok 561 17s",
+      "agent 3: ok 951 14s",
+      "agent 4: ok 276 6s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`, with pytest coverage for both. All 4 tests passed.\n\nTag filtering applies to the selected page. The existing default skips the first 20 tasks.",
+   "pass": true
+  },
+  {
+   "run": "D4",
+   "rc": 0,
+   "secs": 76.0,
+   "kids": 4,
+   "runs": [
+    {
+     "runId": "wf_mwlo6atx73bm",
+     "name": "tasktrack-list",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 709 20s",
+      "agent 2: ok 1208 15s",
+      "agent 3: ok 346 8s"
+     ]
+    },
+    {
+     "runId": "wf_mwlo7cshwgl8",
+     "name": "list-default-page",
+     "status": "completed",
+     "agents": 1,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 1035 20s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "`tasktrack list` now supports exact tag filtering with `--tag NAME` and JSON array output with `--json`. The flags work together, and listing now defaults to the first page.\n\nAll 5 tests passed with `python -m pytest -q`. Both workflows completed with no failures or caps.",
+   "pass": true
+  }
+ ],
+ "passed": "4/5",
+ "pass": false
+}

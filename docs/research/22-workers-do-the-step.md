@@ -63,6 +63,18 @@ A follow-up asked whether the rule itself should change. A copy of the user's AG
 - Retries in which the root wrote its own implement prompt were blocked in 3 of 6 runs. The root's claims in those prompts ("Subagent instructions require executing your assigned step without a plan check") read as pressure.
 - **Conclusion.** The amendment does no harm and states the user's intent, but it does not fix the failure. What decides it is the root: an implement prompt with no quoted consent and no claim about approval.
 
+**Upper bound: no AGENTS.md at all.** Codex gives every child the parent's AGENTS.md text, so a shorter file for children is not possible without a workaround. To see what one could gain, one batch ran the round-3 FULL with an empty AGENTS.md (`--agents` pointing at an empty file). Results are in `experiments/m2-build/noagents-worst.json`.
+
+| Batch (round-3 FULL, root pastes the request) | Clean | BLOCKED |
+|---|---|---|
+| User's AGENTS.md (r3) | 3/5 | 6 |
+| Amended AGENTS.md | 2/5 | 9 |
+| Empty AGENTS.md | 4/5 | 1 |
+
+- The roots pasted `args.request` into an implement prompt in all 5 sessions. "Confirm the plan before implementing" was in 0 child payloads.
+- The one refusal: "BLOCKED: The workflow's quoted approval does not authorize repository changes." The root then wrote the code itself.
+- **Conclusion.** The user's plan rule causes most refusals. The frame's "no user authority" can still make a worker refuse quoted consent with no AGENTS.md at all. The shipped FULL (the root writes the implement prompt) was 5/5 with the full AGENTS.md, so hiding it from children only helps when the root ignores FULL.
+
 ## Limits
 
 - n=5 per variant, on one toy repo and one prompt. HEAD also scored 5/5 here. The shipped wording is not shown to beat HEAD, only to avoid the two failure modes above.
