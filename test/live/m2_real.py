@@ -456,9 +456,9 @@ def report_toggle():
     return {'turns': out, 'passed': f"{sum(o['pass'] for o in out)}/{len(out)}", 'pass': len(out) >= 12 and all(o['pass'] for o in out)}
 
 
-def report_build():
+def report_build(label='build'):
     out = []
-    for r in runs('build', 'D*'):
+    for r in runs(label, 'D*'):
         good = (r['rc'] == 0 and not r['errors'] and r['wf'] and r['kids'] >= 1 and r['grandkids'] == 0 and r['changed']
                 and r['tests_rc'] == 0 and r['feature'] and not r.get('root_patch') and not any(x['hollow'] or x['blocked'] for x in r['runs']))
         out.append({k: r[k] for k in ('run', 'rc', 'secs', 'kids', 'runs', 'changed', 'root_patch', 'tests_rc', 'feature', 'final')} | {'pass': good})
@@ -474,6 +474,8 @@ def main():
     ap.add_argument('-n', type=int, default=5)
     ap.add_argument('--out')
     ap.add_argument('--only', choices=('toggle', 'build'), help='report: only that batch')
+    ap.add_argument('--label', default='build', help='build: batch name, so batches can run side by side')
+    ap.add_argument('--agents', default=os.path.expanduser('~/.codex/AGENTS.md'), help='build: AGENTS.md for the scratch home')
     a = ap.parse_args()
     BIN = a.bin
     if a.cmd == 'smoke':
@@ -496,15 +498,15 @@ def main():
         with ThreadPoolExecutor(a.n) as ex:
             list(ex.map(lambda i: toggle_session(H, i), range(a.n)))
     elif a.cmd == 'build':
-        H = Home('build', [f'D{i}' for i in range(a.n)])
+        H = Home(a.label, [f'D{i}' for i in range(a.n)])
         shutil.rmtree(f"/tmp/codex-ultra-{os.getuid()}/{hashlib.sha256(os.path.realpath(H.home).encode()).hexdigest()[:12]}",
                       ignore_errors=True)  # build_one reads this home's run dirs; a rerun must not see the last batch's
-        if os.path.isfile(os.path.expanduser('~/.codex/AGENTS.md')):  # the user's instructions, as in the session of report 22
-            shutil.copy(os.path.expanduser('~/.codex/AGENTS.md'), H.home + '/AGENTS.md')
+        if os.path.isfile(a.agents):  # default: the user's instructions, as in the session of report 22
+            shutil.copy(a.agents, H.home + '/AGENTS.md')
         with ThreadPoolExecutor(a.n) as ex:
             list(ex.map(lambda i: build_one(H, i), range(a.n)))
     elif a.cmd == 'report' and a.only:
-        res = report_toggle() if a.only == 'toggle' else report_build()
+        res = report_toggle() if a.only == 'toggle' else report_build(a.label)
         s = json.dumps(res, indent=1)
         if a.out:
             os.makedirs(a.out, exist_ok=True)

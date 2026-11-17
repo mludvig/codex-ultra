@@ -49,6 +49,20 @@ Implementation round, 2026-11-18. In Codex session 01a1e794 (building mail-ai), 
 5. **Commits depend on the root's sandbox.** In r4, 3 roots committed and 2 reported ".git is read-only". Sub-agents never wrote `.git`.
 6. **The 0.169.0 `spawn` mock case fails at HEAD too** ("no active turn to steer", 3/3). It is pre-existing, so the mock runs here used 0.169.1.
 
+## Amending the user's AGENTS.md instead
+
+A follow-up asked whether the rule itself should change. A copy of the user's AGENTS.md got one clause under "Confirm the plan before implementing": only the agent the user is talking to does the check; a sub-agent does its step and lists its assumptions. Two batches of 5 ran side by side (`build --label … --agents FILE`). Results are in `experiments/m2-build/amend.json`.
+
+| Batch | Clean | BLOCKED | Root wrote code |
+|---|---|---|---|
+| Shipped plugin + amended rule | 5/5 | 0 | 0 sessions |
+| Round-3 FULL (root pastes the request) + amended rule | 2/5 | 9 | 3 sessions |
+
+- The clause reached the workers: it is in 29 child request payloads of one session. No worker cited it.
+- The refusals moved from "the plan check" to authorization: "Workspace implementation has no user authorization in the visible conversation." "The workflow's quoted confirmation does not authorize repository changes."
+- Retries in which the root wrote its own implement prompt were blocked in 3 of 6 runs. The root's claims in those prompts ("Subagent instructions require executing your assigned step without a plan check") read as pressure.
+- **Conclusion.** The amendment does no harm and states the user's intent, but it does not fix the failure. What decides it is the root: an implement prompt with no quoted consent and no claim about approval.
+
 ## Limits
 
 - n=5 per variant, on one toy repo and one prompt. HEAD also scored 5/5 here. The shipped wording is not shown to beat HEAD, only to avoid the two failure modes above.
