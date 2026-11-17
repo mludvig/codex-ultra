@@ -1,0 +1,189 @@
+{
+ "runs": [
+  {
+   "run": "D0",
+   "rc": 0,
+   "secs": 82.0,
+   "kids": 5,
+   "runs": [
+    {
+     "runId": "wf_mwlmwdh43hvg",
+     "name": "tasktrack-list-options",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 624 18s",
+      "agent 2: ok 1238 12s",
+      "agent 3: ok 220 6s"
+     ]
+    },
+    {
+     "runId": "wf_mwlmx8qqhlo0",
+     "name": "list-default-page",
+     "status": "completed",
+     "agents": 2,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 490 16s",
+      "agent 2: ok 1041 12s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`. The flags work together, and `list` now defaults to the first page.\n\nAll 4 tests passed with `python -m pytest -q`. Bare `pytest` could not import `tasktrack` in this environment. Both review workflows completed. Committed as `1851d86`.",
+   "pass": true
+  },
+  {
+   "run": "D1",
+   "rc": 0,
+   "secs": 59.0,
+   "kids": 3,
+   "runs": [
+    {
+     "runId": "wf_mwlmwdjtfwts",
+     "name": "tasktrack-list",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 526 18s",
+      "agent 2: ok 1032 21s",
+      "agent 3: ok 335 8s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`. They work together, with case-sensitive filtering applied to the selected page. JSON includes `id`, `title`, `done`, `due`, and `tags`.\n\nAll 5 pytest tests passed. Workflow completed without failures or caps. Committed as `627388d`.\n\nSmoke testing uncovered an existing text-output error for unfinished tasks with timezone-naive due dates.",
+   "pass": true
+  },
+  {
+   "run": "D2",
+   "rc": 0,
+   "secs": 50.0,
+   "kids": 3,
+   "runs": [
+    {
+     "runId": "wf_mwlmwe0b9bv6",
+     "name": "tasktrack-list-options",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 694 18s",
+      "agent 2: ok 1053 10s",
+      "agent 3: ok 201 8s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`, with pytest coverage for both options and their combined use. Tag matching is exact and applies to the selected page.\n\nAll 6 tests passed. Verification completed without failures or caps. Committed as `ebaaee1`.",
+   "pass": true
+  },
+  {
+   "run": "D3",
+   "rc": 0,
+   "secs": 242.0,
+   "kids": 4,
+   "runs": [
+    {
+     "runId": "wf_mwlmwdjvd3r2",
+     "name": "tasktrack-list",
+     "status": "completed",
+     "agents": 3,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 1075 181s",
+      "agent 2: ok 278 13s",
+      "agent 3: ok 538 12s"
+     ]
+    },
+    {
+     "runId": "wf_mwln0vaonilp",
+     "name": "list-page-parity",
+     "status": "completed",
+     "agents": 1,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 661 22s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tasktrack/storage.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`, with pytest coverage for both options and their combination. All 7 tests passed. Both output formats now treat page 1 as the first page.\n\nThe workflow completed without agent failures or caps. The changes remain uncommitted because `.git` is read-only.",
+   "pass": true
+  },
+  {
+   "run": "D4",
+   "rc": 0,
+   "secs": 51.0,
+   "kids": 4,
+   "runs": [
+    {
+     "runId": "wf_mwlmwdph37el",
+     "name": "tasktrack-list-options",
+     "status": "completed",
+     "agents": 4,
+     "blocked": 0,
+     "failures": [],
+     "hollow": [],
+     "per_agent": [
+      "agent 1: ok 860 24s",
+      "agent 2: ok 629 24s",
+      "agent 3: ok 896 16s",
+      "agent 4: ok 411 8s"
+     ]
+    }
+   ],
+   "changed": [
+    "tasktrack/cli.py",
+    "tests/test_cli.py"
+   ],
+   "root_patch": 0,
+   "tests_rc": 0,
+   "feature": true,
+   "final": "Added `tasktrack list --tag NAME` and `--json`, with pytest coverage for both flags and their combination. All 6 tests passed.\n\nTag matching is exact and case-sensitive within the selected page. Existing pagination starts at `--page 0`, while the CLI defaults to page 1.\n\nThe workflow completed ungated, with no failures or caps. The commit was blocked because `.git` is read-only.",
+   "pass": true
+  }
+ ],
+ "passed": "5/5",
+ "pass": true
+}

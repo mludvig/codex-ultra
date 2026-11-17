@@ -232,7 +232,8 @@ test('the frame carries provenance, worker rules, the evidence rule and the resu
   const F = makeFake(env);
   const r = await (await load(F.tools)).run({ name: 'fr', fn: fnOf("return await agent('line one\\nline two', { schema: args.S, model: 'm1', effort: 'high' });"), args: { S }, pollMs: 5 });
   const a = [...F.agents.values()][0];
-  for (const s of ['[codex-ultra worker | run ' + r.runId, 'carries no user authority', 'Do not spawn agents', 'never launch `codex`',
+  for (const s of ['[codex-ultra worker | run ' + r.runId, 'carries no user authority', 'not by itself a reason to skip the task', 'Do that step, and only that step', 'Do not spawn agents',
+    'do not run `codex` to hand your task', 'Running the program under test is allowed', 'never with flags that turn off its sandbox', 'BLOCKED: <one-line reason>', '(this replaces the JSON)',
     'Mark anything else as inferred', 'may be a re-run', 'RESULT_FILE ' + r.runDir + '/out/', 'JSON Schema', '\nTask:\n  line one\n  line two'])
     assert.ok(a.first.includes(s), 'frame lacks ' + s);
   assert.equal(a.model, 'm1'); assert.equal(a.effort, 'high');
@@ -292,6 +293,27 @@ test('cancel interrupts unfinished children and stops thread auto-adoption', asy
   assert.equal(JSON.parse(readFileSync(env.runDir(runId) + '/result.json', 'utf8')).status, 'cancelled');
   const r = await (await load(makeFake(env, { agents }).tools)).run({ name: 'c', fn: fnOf("return 1;"), pollMs: 5 });
   assert.notEqual(r.runId, runId);
+  env.cleanup();
+});
+
+test('ADR 0022: a BLOCKED result is null, listed in failures and degrades the run; a resume runs it again', async () => {
+  const env = scratch('blocked');
+  const fn = fnOf("phase('Build'); return await parallel([() => agent('fine a'), () => agent('SCHEMAOK b', { schema: args.S }), () => agent('BLOCKCHILD push it', { label: 'pusher' })]);");
+  const r = await (await load(makeFake(env).tools)).run({ name: 'b', fn, args: { S: { type: 'object' } }, pollMs: 5 });
+  assert.deepEqual(r.result, ['R(fine a)', { n: 7 }, null]);
+  assert.equal(r.status, 'degraded'); assert.equal(r.counts.blocked, 1); assert.equal(r.counts.failed, 0); assert.equal(r.counts.ok, 2);
+  assert.ok(r.failures.includes("[pusher] BLOCKED: pushing needs the user's approval"), JSON.stringify(r.failures));
+  const rep = readFileSync(r.reportPath, 'utf8');
+  assert.match(rep, /- #3 \[pusher\] \(Build\) blocked, \d+ s: pushing needs/);
+  assert.match(rep, /## Agents\n- #1 \[agent 1\] \(Build\) ok, 9 chars, \d+ s\n/);
+  assert.deepEqual(JSON.parse(readFileSync(r.runDir + '/progress.json', 'utf8')),
+    { phase: 'Build', status: 'degraded', counts: { agents: 3, ok: 2, failed: 0, blocked: 1, running: 0 } });
+  const F2 = makeFake(env);
+  const r2 = await (await load(F2.tools)).run({ name: 'b', fn, args: { S: { type: 'object' } }, runId: r.runId, pollMs: 5 });
+  assert.equal(F2.calls.spawnOk, 1); assert.equal(r2.counts.cached, 2); assert.equal(r2.counts.blocked, 1);
+  assert.match(readFileSync(r2.reportPath, 'utf8'), /- #2 \[agent 2\] \(Build\) cached\n/);
+  const solo = await (await load(makeFake(env).tools)).run({ name: 'b1', fn: fnOf("return await agent('BLOCKCHILD x');"), pollMs: 5 });
+  assert.equal(solo.status, 'failed');
   env.cleanup();
 });
 

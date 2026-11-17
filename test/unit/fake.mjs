@@ -39,6 +39,8 @@ export function defaultBehave(a, msg) {
   if (/BADJSON-ALWAYS/.test(t)) return { ms, write: 'not json, sorry' };
   if (/BADJSON-ONCE/.test(t) && first) return { ms, write: 'Here you go: {"n": "seven"}' };
   if (/FENCED/.test(t) && first) return { ms, write: '```json\n{"n": 7}\n```' };
+  if (/BLOCKCHILD/.test(t)) return { ms, write: '  BLOCKED: pushing needs the user\'s approval\nNothing was changed.' };
+  if (/SCHEMAOK/.test(t)) return { ms, write: JSON.stringify({ n: 7 }) };
   if (/NOFILE/.test(t)) return { ms, text: 'R(' + t.trim() + ')' };
   if (/BIGFILE/.test(t)) return { ms, write: a.big };
   return { ms, write: a.schema ? JSON.stringify({ n: 7 }) : 'R(' + t.trim() + ')' };

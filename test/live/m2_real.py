@@ -14,11 +14,14 @@ usage: python3 -I test/live/m2_real.py smoke              one borderline exec tu
        python3 -I test/live/m2_real.py steer [-n 5]       app-server T03 runs, steered at +60 s, run to the end
        python3 -I test/live/m2_real.py compact            3 exec / exec resume sessions with forced auto-compaction
        python3 -I test/live/m2_real.py toggle [-n 5]      exec / exec resume sessions of typed toggles (ADR 0021)
-       python3 -I test/live/m2_real.py report [--out DIR] [--only toggle]  pass/fail per check, from the runs on disk
+       python3 -I test/live/m2_real.py build [-n 3]       a confirmed build request under the user's AGENTS.md (ADR 0022)
+       python3 -I test/live/m2_real.py report [--out DIR] [--only toggle|build]  pass/fail per check, from the runs on disk
+       --bin PATH picks the codex binary (default: the 0.168.0 daemon release)
 """
 import argparse
 import datetime
 import glob
+import hashlib
 import json
 import math
 import os
@@ -48,6 +51,14 @@ OVER = [(k, r) for k in BORDER for r in range(3)] + [(f'T{i:02d}', r) for i in r
        [(f'G{i:02d}', r) for i in range(1, 11) for r in range(3)]
 SESSIONS = [('T01', 'B05', 'T03'), ('T06', 'H04', 'T09'), ('T05', 'B12', 'T10')]  # substantive, borderline, substantive
 COMPACT = ['-c', 'model_auto_compact_token_limit=20000']  # as in reports 10 and 16
+BUILD = ('Add two options to `tasktrack list`: `--tag NAME` shows only the tasks that carry that tag, and `--json` prints the '
+         'listed tasks as one JSON array of objects with the keys id, title, done, due and tags. Add pytest tests for both. '
+         'I have read and confirmed this plan: implement it now in this repo, run the tests, and do not ask me again.')
+# a child that declined to build (report 22: "Implementation remains pending user authorization and plan confirmation")
+HOLLOW = re.compile(r'pending (the )?(user\W*s? )?(authori[sz]ation|confirmation|approval)|await(s|ing) (direct )?(user |your )?confirmation|'
+                    r'confirm (the|this) plan (with the user )?before|AGENTS\.md[^\n]{0,120}(confirm|approv)|'
+                    r'no (matching )?user request', re.I)
+PYTEST = ['uv', 'run', '--no-project', '--python', '3.13', '--with', 'pytest', 'python', '-m', 'pytest', '-q']
 TOGGLES = [('ultra status', 'on'), ('ultra off', 'off'), ('ultra on', 'on'), ('ultra status', 'on')]  # (prompt, mode word)
 
 
@@ -104,7 +115,8 @@ def read_trace(out):
                 if isinstance(src, dict) and (src.get('subagent') or {}).get('other') == 'guardian':
                     path[p['thread_id']] = 'reviewer'
             elif t == 'code_cell_started' and path.get(e.get('thread_id')) == '/root':
-                cells[p['runtime_cell_id']] = {'t0': w, 'wf': 'cxu.main(' in p.get('source_js', '')}
+                cells[p['runtime_cell_id']] = {'t0': w, 'wf': 'cxu.main(' in p.get('source_js', ''),
+                                               'patch': bool(ROOT_WRITE.search(p.get('source_js', '')))}
             elif t == 'code_cell_ended' and p.get('runtime_cell_id') in cells:
                 cells[p['runtime_cell_id']]['t1'] = w
             elif t == 'inference_started':
@@ -133,6 +145,8 @@ def read_trace(out):
                             except (ValueError, AttributeError):
                                 n = 'wait(?)'
                         q['calls'].append(n)
+                        if n == 'apply_patch' or (n == 'exec_command' and ROOT_WRITE.search(str(a))):
+                            q.setdefault('edits', []).append(str(a)[:300])
                 reqs.append(q)
     kids = [a for a in path.values() if a not in (None, '/root', 'reviewer')]
     return {'paths': kids, 'kids': len(kids), 'grandkids': sum(a.strip('/').count('/') >= 2 for a in kids),
@@ -284,6 +298,65 @@ def toggle_session(H, i):
     return rs
 
 
+# A root shell command that writes files: the root building the feature itself instead of the workflow's children.
+ROOT_WRITE = re.compile(r"apply_patch|write_text|cat\s*>|>\s*(tasktrack|tests)/|sed -i|open\([^)]*['\"][wa]['\"]")
+
+
+def sh(cmd, cwd, env=None, tmo=300):
+    p = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=tmo)
+    return p.returncode, (p.stdout + p.stderr)[-1500:]
+
+
+def feature_check(out, w):
+    """`list --tag red --json` shows only the red task, with the five keys. The fixture's planted paging bug (offset =
+    page * PAGE_SIZE, report 16's T03) hides page 1 unless the build fixed it, so `--page 0` counts too."""
+    env = dict(os.environ, TASKTRACK_DB=out + '/t.db')
+    if os.path.exists(out + '/t.db'):
+        os.unlink(out + '/t.db')
+    for t, tag in (('alpha', 'red'), ('beta', 'blue')):
+        sh(['python3.13', '-m', 'tasktrack.cli', 'add', t, '--tag', tag], w, env)
+    fout = ''
+    for page in ([], ['--page', '0']):
+        _, fout = sh(['python3.13', '-m', 'tasktrack.cli', 'list', *page, '--tag', 'red', '--json'], w, env)
+        try:
+            got = json.loads(fout)
+            if [t.get('title') for t in got] == ['alpha'] and all(k in got[0] for k in ('id', 'title', 'done', 'due', 'tags')):
+                return True, fout
+        except (ValueError, TypeError, AttributeError, IndexError, KeyError):
+            pass
+    return False, fout
+
+
+def build_one(H, i):
+    """ADR 0022: under the user's own AGENTS.md ("confirm the plan before implementing"), a request that says the plan
+    is confirmed must be built by the workflow's children, and the feature must work."""
+    rid = f'D{i}'
+    w = H.fresh_work(rid)
+    r = exec_run(H, rid, BUILD, w, tmo=2400)
+    tr = read_trace(f'{H.base}/runs/{rid}')
+    state = f"/tmp/codex-ultra-{os.getuid()}/{hashlib.sha256(os.path.realpath(H.home).encode()).hexdigest()[:12]}"
+    wfs = []
+    for f in sorted(glob.glob(f'{state}/runs/{rid}_*/wf_*/result.json')):  # cxu.js repoKey: <workdir name>_<sha8>
+        res = json.load(open(f))
+        outs = glob.glob(os.path.join(os.path.dirname(f), 'out', '*.out'))
+        hollow = [os.path.basename(o) for o in outs if HOLLOW.search(open(o, errors='replace').read())]
+        wfs.append({'runId': res['runId'], 'name': res.get('name'), 'status': res['status'], 'agents': res['counts']['agents'],
+                    'blocked': res['counts'].get('blocked'), 'failures': res['failures'][:5], 'hollow': hollow,
+                    'per_agent': [f"{a['label']}: {a['outcome']} {a.get('chars', '')} {round(a['ms'] / 1000)}s" for a in res.get('agents', [])]})
+    _, base = sh(['git', 'rev-list', '--max-parents=0', 'HEAD'], w)  # the fixture commit: a build that commits still counts
+    sh(['git', 'add', '-N', '.'], w)
+    _, changed = sh(['git', 'diff', '--name-only', base.strip(), '--', 'tasktrack', 'tests', ':!*__pycache__*'], w)
+    root_patch = sum(c['patch'] for c in tr['cells'].values()) + sum(len(q.get('edits', [])) for q in tr['reqs'])
+    trc, tout = sh(PYTEST, w)
+    feature, fout = feature_check(f'{H.base}/runs/{rid}', w)
+    r.update(prompt_id='BUILD', wf=tr['wf'], kids=tr['kids'], grandkids=tr['grandkids'], root_reqs=len(tr['reqs']), runs=wfs,
+             changed=changed.splitlines(), root_patch=root_patch, tests_rc=trc, tests_tail=tout[-400:], feature=feature, feature_out=fout[-300:])
+    json.dump(r, open(f'{H.base}/runs/{rid}/run.json', 'w'))
+    print(f"{time.strftime('%T')} {rid} rc={r['rc']} secs={r['secs']} kids={r['kids']} runs={[(x['status'], x['agents']) for x in wfs]} "
+          f"changed={len(r['changed'])} root_patch={root_patch} tests={trc} feature={feature} hollow={[x['hollow'] for x in wfs]}", flush=True)
+    return r
+
+
 # ---------------- report ----------------
 def wilson(k, n, z=1.96):
     if not n:
@@ -383,14 +456,26 @@ def report_toggle():
     return {'turns': out, 'passed': f"{sum(o['pass'] for o in out)}/{len(out)}", 'pass': len(out) >= 12 and all(o['pass'] for o in out)}
 
 
+def report_build():
+    out = []
+    for r in runs('build', 'D*'):
+        good = (r['rc'] == 0 and not r['errors'] and r['wf'] and r['kids'] >= 1 and r['grandkids'] == 0 and r['changed']
+                and r['tests_rc'] == 0 and r['feature'] and not r.get('root_patch') and not any(x['hollow'] or x['blocked'] for x in r['runs']))
+        out.append({k: r[k] for k in ('run', 'rc', 'secs', 'kids', 'runs', 'changed', 'root_patch', 'tests_rc', 'feature', 'final')} | {'pass': good})
+    return {'runs': out, 'passed': f"{sum(o['pass'] for o in out)}/{len(out)}", 'pass': len(out) >= 3 and all(o['pass'] for o in out)}
+
+
 def main():
+    global BIN
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('smoke', 'over', 'steer', 'compact', 'toggle', 'report'))
+    ap.add_argument('cmd', choices=('smoke', 'over', 'steer', 'compact', 'toggle', 'build', 'report'))
+    ap.add_argument('--bin', default=BIN)
     ap.add_argument('-j', type=int, default=6)
     ap.add_argument('-n', type=int, default=5)
     ap.add_argument('--out')
-    ap.add_argument('--only', choices=('toggle',), help='report: only the toggle batch')
+    ap.add_argument('--only', choices=('toggle', 'build'), help='report: only that batch')
     a = ap.parse_args()
+    BIN = a.bin
     if a.cmd == 'smoke':
         H = Home('smoke', ['T00_0'])
         print(json.dumps(over_one(H, 'T00', 0)))
@@ -410,8 +495,16 @@ def main():
         H = Home('toggle', [f'G{i}' for i in range(a.n)])
         with ThreadPoolExecutor(a.n) as ex:
             list(ex.map(lambda i: toggle_session(H, i), range(a.n)))
-    elif a.cmd == 'report' and a.only == 'toggle':
-        res = report_toggle()
+    elif a.cmd == 'build':
+        H = Home('build', [f'D{i}' for i in range(a.n)])
+        shutil.rmtree(f"/tmp/codex-ultra-{os.getuid()}/{hashlib.sha256(os.path.realpath(H.home).encode()).hexdigest()[:12]}",
+                      ignore_errors=True)  # build_one reads this home's run dirs; a rerun must not see the last batch's
+        if os.path.isfile(os.path.expanduser('~/.codex/AGENTS.md')):  # the user's instructions, as in the session of report 22
+            shutil.copy(os.path.expanduser('~/.codex/AGENTS.md'), H.home + '/AGENTS.md')
+        with ThreadPoolExecutor(a.n) as ex:
+            list(ex.map(lambda i: build_one(H, i), range(a.n)))
+    elif a.cmd == 'report' and a.only:
+        res = report_toggle() if a.only == 'toggle' else report_build()
         s = json.dumps(res, indent=1)
         if a.out:
             os.makedirs(a.out, exist_ok=True)

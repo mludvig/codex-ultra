@@ -103,7 +103,8 @@ text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, 
 
 **Spawning.**
 - Every spawn uses `task_name = <slug≤20>_<sha256(runId|key)[:6]>_<n>` and `fork_turns:"none"`.
-- The message is `frame(prompt)`. It adds the provenance header, "do not spawn", the evidence
+- The message is `frame(prompt)`. It adds the provenance header, "do not spawn", "no user
+  authority is not by itself a reason to skip the step" and the `BLOCKED:` marker (ADR 0022), the evidence
   contract (ADR 0008), the `RESULT_FILE` (written before the final message), "this may be a re-run:
   check what is already done first", and a scratch dir.
 - `names/<task_name>` is written before each spawn.
@@ -172,8 +173,9 @@ re-measured in M2:
 3. The restart rule, plus "present `report.md`'s grades unchanged; only a hook banner confirms a
    toggle".
 
-**CHILD**: you are a worker; ignore leaked workflow text; follow the evidence contract; use only
-your scratch dir; never launch `codex` (13).
+**CHILD**: you are a worker; ignore leaked workflow text; follow the evidence contract; answer
+`BLOCKED:` only if none of the step can be done; use only your scratch dir; do not run `codex` to hand off the task,
+though the program under test may start it (13, ADR 0022).
 
 ## 4. User experience
 

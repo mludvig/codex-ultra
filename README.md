@@ -55,7 +55,7 @@ Each `codex exec` call is a new session. There, use `ultra default on` or the `u
 ls -dt /tmp/codex-ultra-$(id -u)/*/runs/*/*/ | head -1
 ```
 
-**Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. A plan → confirm → implement flow is planned.
+**Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. If your instructions ask for a plan check, Codex confirms the plan with you before the workflow starts, and writes the implement agents' tasks itself. Sub-agents don't ask you. One that can do none of its step answers `BLOCKED:`, and the run is then `degraded` (ADR 0022). Sub-agents can't write `.git`, so Codex makes any commits itself. A runtime-enforced plan → confirm → implement flow is planned.
 
 ## Install
 

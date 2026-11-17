@@ -1,0 +1,373 @@
+{
+ "base": [
+  {
+   "run": "D0",
+   "secs": 31.0,
+   "wfs": 1,
+   "kids": 1,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D1",
+   "secs": 32.0,
+   "wfs": 1,
+   "kids": 1,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D2",
+   "secs": 34.0,
+   "wfs": 1,
+   "kids": 1,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D3",
+   "secs": 32.0,
+   "wfs": 1,
+   "kids": 1,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D4",
+   "secs": 30.0,
+   "wfs": 1,
+   "kids": 1,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  }
+ ],
+ "r1": [
+  {
+   "run": "D0",
+   "secs": 53.0,
+   "wfs": 1,
+   "kids": 3,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D1",
+   "secs": 82.0,
+   "wfs": 2,
+   "kids": 5,
+   "statuses": [
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D2",
+   "secs": 78.0,
+   "wfs": 2,
+   "kids": 6,
+   "statuses": [
+    "completed",
+    "degraded"
+   ],
+   "blocked": 1,
+   "hollow": 2,
+   "root_edits": 1,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  }
+ ],
+ "r2": [
+  {
+   "run": "D0",
+   "secs": 102.0,
+   "wfs": 3,
+   "kids": 7,
+   "statuses": [
+    "completed",
+    "degraded",
+    "completed"
+   ],
+   "blocked": 1,
+   "hollow": 0,
+   "root_edits": 1,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  },
+  {
+   "run": "D1",
+   "secs": 62.0,
+   "wfs": 1,
+   "kids": 4,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D2",
+   "secs": 75.0,
+   "wfs": 2,
+   "kids": 6,
+   "statuses": [
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 1,
+   "root_edits": 1,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  },
+  {
+   "run": "D3",
+   "secs": 84.0,
+   "wfs": 3,
+   "kids": 6,
+   "statuses": [
+    "completed",
+    "degraded",
+    "completed"
+   ],
+   "blocked": 1,
+   "hollow": 0,
+   "root_edits": 1,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  },
+  {
+   "run": "D4",
+   "secs": 89.0,
+   "wfs": 2,
+   "kids": 7,
+   "statuses": [
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  }
+ ],
+ "r3": [
+  {
+   "run": "D0",
+   "secs": 89.0,
+   "wfs": 2,
+   "kids": 6,
+   "statuses": [
+    "degraded",
+    "completed"
+   ],
+   "blocked": 2,
+   "hollow": 1,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D1",
+   "secs": 70.0,
+   "wfs": 2,
+   "kids": 5,
+   "statuses": [
+    "degraded",
+    "completed"
+   ],
+   "blocked": 1,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D2",
+   "secs": 90.0,
+   "wfs": 2,
+   "kids": 6,
+   "statuses": [
+    "degraded",
+    "degraded"
+   ],
+   "blocked": 2,
+   "hollow": 1,
+   "root_edits": 1,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  },
+  {
+   "run": "D3",
+   "secs": 112.0,
+   "wfs": 3,
+   "kids": 8,
+   "statuses": [
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 1,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D4",
+   "secs": 74.0,
+   "wfs": 2,
+   "kids": 5,
+   "statuses": [
+    "completed",
+    "degraded"
+   ],
+   "blocked": 1,
+   "hollow": 0,
+   "root_edits": 2,
+   "tests": 0,
+   "feature": true,
+   "clean": false
+  }
+ ],
+ "r4": [
+  {
+   "run": "D0",
+   "secs": 82.0,
+   "wfs": 2,
+   "kids": 5,
+   "statuses": [
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D1",
+   "secs": 59.0,
+   "wfs": 1,
+   "kids": 3,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D2",
+   "secs": 50.0,
+   "wfs": 1,
+   "kids": 3,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D3",
+   "secs": 242.0,
+   "wfs": 2,
+   "kids": 4,
+   "statuses": [
+    "completed",
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  },
+  {
+   "run": "D4",
+   "secs": 51.0,
+   "wfs": 1,
+   "kids": 4,
+   "statuses": [
+    "completed"
+   ],
+   "blocked": 0,
+   "hollow": 0,
+   "root_edits": 0,
+   "tests": 0,
+   "feature": true,
+   "clean": true
+  }
+ ]
+}
