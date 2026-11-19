@@ -45,7 +45,8 @@ MARKS = {'FULL': '<!-- cxu:full v1 -->', 'EXIT': 'codex-ultra mode is now OFF', 
          'STOP': STOP_REASON}
 TYPED = re.compile(r'\[codex-ultra hook\] The user typed `ultra (resume|cancel)`')
 WF = {'wf': ['w0 SLEEP=6', 'w1 SLEEP=6 TRYSPAWN', 'w2 SLEEP=6'], 'stopwait': ['a0 SLEEP=8', 'a1 SLEEP=8'],
-      'stopleave': ['b0 SLEEP=20', 'b1 SLEEP=20', 'b2 SLEEP=20'], 'stopcancel': ['c0 SLEEP=20', 'c1 SLEEP=20', 'c2 SLEEP=20']}
+      'stopleave': ['b0 SLEEP=20', 'b1 SLEEP=20', 'b2 SLEEP=20'], 'stopcancel': ['c0 SLEEP=20', 'c1 SLEEP=20', 'c2 SLEEP=20'],
+      'ro': ['r0']}
 OUTS = ('custom_tool_call_output', 'function_call_output')
 BANNER = {'ultra status': 'codex-ultra: mode ', 'ultra on': 'mode ON for this session',
           'ultra off': 'mode OFF for this session', 'ultra default on': 'start with the mode on',
@@ -230,7 +231,8 @@ class Env:
                                capture_output=True, text=True, timeout=120)
             self.setup[k] = p.returncode if p.returncode == 0 else [p.returncode, (p.stdout + p.stderr)[-600:]]
         self.state = L.state_dir(self.home)
-        shutil.rmtree(self.state, ignore_errors=True)
+        for d in (self.state, scratch.project_dir(self.work)):
+            shutil.rmtree(d, ignore_errors=True)
         self.toggles, self.nsrv = [], 0
         self.srv = self.server()
 
@@ -454,7 +456,20 @@ def case_cancel(E):
             'cancel.orphan': ok('"status":"superseded"' in o, f'old cell {cell}: {o[-300:]!r}')}
 
 
-CASES = {'mode': case_mode, 'spawn': case_spawn, 'stop': case_stop, 'orphan': case_orphan, 'cancel': case_cancel}
+def case_readonly(E):
+    """Report 23: in Codex's read-only sandbox `ultra on` warns, and a workflow cell fails fast with the trust hint."""
+    tid = E.srv.rpc('thread/start', {'cwd': E.work, 'sandbox': 'read-only', 'approvalPolicy': 'on-request'})['thread']['id']
+    b = E.toggle(tid, 'ultra on')['banner'] or ''
+    t0 = time.time()
+    E.ask(tid, 'ro')
+    o = E.mock.out.get('ro') or ''
+    return {'readonly.warn': ok("sandbox is read-only" in b and '/permissions' in b, repr(b[-200:])),
+            'readonly.fail': ok('"status":"failed"' in o and 'read-only' in o and 'trusted' in o and not E.spawned(t0),
+                                f'{len(E.spawned(t0))} spawned; {o[-300:]!r}')}
+
+
+CASES = {'mode': case_mode, 'spawn': case_spawn, 'stop': case_stop, 'orphan': case_orphan, 'cancel': case_cancel,
+         'readonly': case_readonly}
 
 
 def run_binary(binary, label, only):

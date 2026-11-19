@@ -1,0 +1,772 @@
+{
+ "codex-cli 0.170.0": {
+  "checks": {
+   "setup": [
+    true,
+    "{\"install\": 0, \"marketplace add\": 0, \"plugin add\": 0, \"trust\": 0, \"doctor\": 0}"
+   ],
+   "mode.on": [
+    true,
+    "after `ultra on`: #1 {'FULL': 1, 'EXIT': 0}"
+   ],
+   "mode.resume": [
+    true,
+    "after app-server restart + thread/resume: #2 {'FULL': 1}"
+   ],
+   "mode.off": [
+    true,
+    "#3 {'FULL': 1, 'EXIT': 1}"
+   ],
+   "mode.keyword": [
+    true,
+    "mode off, keyword turn then a plain turn: #4 {'FULL': 2, 'KEYWORD': 1, 'EXIT': 1}; #5 {'FULL': 2, 'EXIT': 2}"
+   ],
+   "mode.default": [
+    true,
+    "new thread after `ultra default on`: #6 {'FULL': 1, 'EXIT': 0}"
+   ],
+   "mode.sparse": [
+    true,
+    "FULL at SessionStart, then the 10th and 11th prompt: #15 {'SPARSE': 0}; #16 {'SPARSE': 1, 'FULL': 1}"
+   ],
+   "spawn.root_rule": [
+    true,
+    "mode on, ad-hoc spawn: 'HOC REJECTED Tool call blocked by PreToolUse hook: codex-ultra mode is on: start sub-agents only through a cxu workflow cell, which names them and sets fork_turns \"none\". The user can type `ultra off` to allow ad-hoc sub-agents.. Tool: collaborationspawn_agent'; child requests 0"
+   ],
+   "steer.status": [
+    true,
+    "turn=completed run=completed progress at steer={'phase': 'Work', 'counts': {'agents': 3, 'ok': 0, 'failed': 0, 'running': 3}}; model saw: \"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn257fmyk6p (wf): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it.\"; root requests after the steer 2 (wait, final)"
+   ],
+   "child.text": [
+    true,
+    "[('w0_sleep_6_cca1d6_1', 1, 0), ('w1_sleep_6_tryspawn_3ea32b_1', 1, 0), ('w2_sleep_6_f2479d_1', 1, 0)] (name, CHILD, FULL)"
+   ],
+   "leverB": [
+    true,
+    "grandchild requests 0; child spawn result 'Script completed\\nWall time 6.3 seconds\\nOutput:\\ndone REJECTED Tool call blocked by PreToolUse hook: codex-ultra: sub-agents may not spawn further sub-agents; do the work yourself.. Tool: collaborationspawn_agent'"
+   ],
+   "post.count": [
+    true,
+    "67 PostToolUse calls in a 3-agent run: {'root:Bash': 42, 'root:collaborationspawn_agent': 3, 'child:Bash': 9, 'root:collaborationlist_agents': 13}"
+   ],
+   "spawn.adhoc_off": [
+    true,
+    "mode off: 'Script completed\\nWall time 0.1 seconds\\nOutput:\\nADHOC RESOLVED {\"task_name\":\"/root/adhoc_off\"}'; ad-hoc child CHILD=0"
+   ],
+   "stop.guard": [
+    true,
+    "turn=completed run=completed blocks=1; model saw: '<hook_prompt hook_run_id=\"stop:5:/tmp/cxu-scratch-m2/live/0.170.0-0/home/plugins/cache/codex-ultra-local/codex-ultra/0.1.0/hooks/hooks.json\">codex-ultra: workflow run wf_mwn25fs6wx0d (stopwait) in this session is still running, but you are ending your turn. If its exec cell is still running in this '"
+   ],
+   "stop.once": [
+    true,
+    "turn=completed run=running blocks=1"
+   ],
+   "status.midrun": [
+    true,
+    "\"codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn25pxjzpbg (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.\""
+   ],
+   "resume.adopt": [
+    true,
+    "run=completed same run=True spawns=3 journal started=3 adopted=3 results=3"
+   ],
+   "owner.guard": [
+    true,
+    "old cell g8:1: 'awned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/result.json\",\"result\":\"null\"}'"
+   ],
+   "cancel.cell": [
+    true,
+    "cell={'runId': 'wf_mwn26blunwin', 'status': 'cancelled', 'interrupted': 3} thread=cancelled result.json=cancelled status banner='codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn26blunwin (stopcancel): cancelled. Tell the user this in one sentence and take no other action this turn.'"
+   ],
+   "cancel.children": [
+    true,
+    "3 children, 0 reached their end stamp"
+   ],
+   "cancel.orphan": [
+    true,
+    "old cell g12:1: 'awned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn26blunwin/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn26blunwin/result.json\",\"result\":\"null\"}'"
+   ],
+   "readonly.warn": [
+    true,
+    "'run here. Mark this folder trusted in Codex (not untrusted) and start a new session, or choose a writable mode with /permissions. Tell the user this in one sentence and take no other action this turn.'"
+   ],
+   "readonly.fail": [
+    true,
+    "0 spawned; 's, the runtime or its paths. They can mark this folder trusted (trust_level = \\\\\"trusted\\\\\" under [projects] in config.toml, not \\\\\"untrusted\\\\\", which asks before every command) and start a new session, or choose a writable mode with /permissions; otherwise they can work without ultra (`ultra off`).\"]}'"
+   ],
+   "toggle.one": [
+    true,
+    "13 toggles; root requests [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], answered as a toggle 13, turns ['completed'], banner via ['hook/completed', 'item/completed', 'item/started', 'turn/completed']"
+   ],
+   "toggle.banner": [
+    true,
+    "ultra status: 'codex-ultra: mode OFF for this session (new sessions: off). No workflo'; ultra on: 'codex-ultra: mode ON for this session. Tell the user this in one sente'; ultra off: 'codex-ultra: mode OFF for this session. Tell the user this in one sent'; ultra default on: 'codex-ultra: new sessions now start with the mode on. Tell the user th'; ultra default off: 'codex-ultra: new sessions now start with the mode off. Tell the user t'"
+   ],
+   "noapproval": [
+    true,
+    "0 escalated"
+   ]
+  },
+  "detail": {
+   "_spawn": {
+    "steer_ctx": "[codex-ultra hook] The user's message is a codex-ultra command and is already handled: codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn257fmyk6p (wf): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it.",
+    "deny": "Script completed\nWall time 0.0 seconds\nOutput:\nADHOC REJECTED Tool call blocked by PreToolUse hook: codex-ultra mode is on: start sub-agents only through a cxu workflow cell, which names them and sets fork_turns \"none\". The user can type `ultra off` to allow ad-hoc sub-agents.. Tool: collaborationspawn_agent",
+    "w1": "Script completed\nWall time 6.3 seconds\nOutput:\ndone REJECTED Tool call blocked by PreToolUse hook: codex-ultra: sub-agents may not spawn further sub-agents; do the work yourself.. Tool: collaborationspawn_agent",
+    "post": {
+     "root:Bash": 42,
+     "root:collaborationspawn_agent": 3,
+     "child:Bash": 9,
+     "root:collaborationlist_agents": 13
+    },
+    "brief": {
+     "runId": "wf_mwn257fmyk6p",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 3,
+      "ok": 3,
+      "failed": 0,
+      "cached": 0,
+      "live": 3,
+      "adopted": 0,
+      "adoptVia": {},
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "blocked": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn257fmyk6p/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn257fmyk6p/result.json",
+     "result": "[\"R(w0 SLEEP=6)\",\"R(w1 SLEEP=6 TRYSPAWN)\",\"R(w2 SLEEP=6)\"]"
+    }
+   },
+   "_stop": {
+    "reason": "<hook_prompt hook_run_id=\"stop:5:/tmp/cxu-scratch-m2/live/0.170.0-0/home/plugins/cache/codex-ultra-local/codex-ultra/0.1.0/hooks/hooks.json\">codex-ultra: workflow run wf_mwn25fs6wx0d (stopwait) in this session is still running, but you are ending your turn. If its exec cell is still running in this session, wait on it with `wait({cell_id: \"ID\", yield_time_ms: 1800000})`, ID being the cell id it reported. Otherwise run the workflow cell again with `runId: 'wf_mwn25fs6wx0d'` added to the `cxu.main` options: finished agents are reused from its journal and running ones are adopted. If that cell is no longer in your context, its fn is saved in /tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25fs6wx0d/script.js. If you can do neither, tell the user the run is paused: `ultra resume` continues it and `ultra cancel` stops it.</hook_prompt>"
+   },
+   "_orphan": {
+    "banner": {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn25pxjzpbg (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    "brief": {
+     "runId": "wf_mwn25pxjzpbg",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 3,
+      "ok": 3,
+      "failed": 0,
+      "cached": 0,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "running": 3
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "blocked": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/result.json",
+     "result": "[\"R(b0 SLEEP=20)\",\"R(b1 SLEEP=20)\",\"R(b2 SLEEP=20)\"]"
+    },
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ],
+    "orphan_out": "Script completed\nWall time 0.0 seconds\nOutput:\n{\"runId\":\"wf_mwn25pxjzpbg\",\"status\":\"superseded\",\"ungated\":true,\"counts\":{\"agents\":3,\"ok\":0,\"failed\":0,\"cached\":0,\"live\":3,\"adopted\":0,\"adoptVia\":{},\"followups\":0,\"respawned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_f4afd5a0/wf_mwn25pxjzpbg/result.json\",\"result\":\"null\"}"
+   },
+   "_toggles": [
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session (new sessions: off). No workflow run in this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra default on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: new sessions now start with the mode on. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra default off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: new sessions now start with the mode off. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn25pxjzpbg (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn26blunwin (stopcancel): cancelled. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Warning: this session's sandbox is read-only, so workflows cannot run here. Mark this folder trusted in Codex (not untrusted) and start a new session, or choose a writable mode with /permissions. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    }
+   ]
+  }
+ },
+ "codex-cli 0.169.1": {
+  "checks": {
+   "setup": [
+    true,
+    "{\"install\": 0, \"marketplace add\": 0, \"plugin add\": 0, \"trust\": 0, \"doctor\": 0}"
+   ],
+   "mode.on": [
+    true,
+    "after `ultra on`: #1 {'FULL': 1, 'EXIT': 0}"
+   ],
+   "mode.resume": [
+    true,
+    "after app-server restart + thread/resume: #2 {'FULL': 1}"
+   ],
+   "mode.off": [
+    true,
+    "#3 {'FULL': 1, 'EXIT': 1}"
+   ],
+   "mode.keyword": [
+    true,
+    "mode off, keyword turn then a plain turn: #4 {'FULL': 2, 'KEYWORD': 1, 'EXIT': 1}; #5 {'FULL': 2, 'EXIT': 2}"
+   ],
+   "mode.default": [
+    true,
+    "new thread after `ultra default on`: #6 {'FULL': 1, 'EXIT': 0}"
+   ],
+   "mode.sparse": [
+    true,
+    "FULL at SessionStart, then the 10th and 11th prompt: #15 {'SPARSE': 0}; #16 {'SPARSE': 1, 'FULL': 1}"
+   ],
+   "spawn.root_rule": [
+    true,
+    "mode on, ad-hoc spawn: 'HOC REJECTED Tool call blocked by PreToolUse hook: codex-ultra mode is on: start sub-agents only through a cxu workflow cell, which names them and sets fork_turns \"none\". The user can type `ultra off` to allow ad-hoc sub-agents.. Tool: collaborationspawn_agent'; child requests 0"
+   ],
+   "steer.status": [
+    true,
+    "turn=completed run=completed progress at steer={'phase': 'Work', 'counts': {'agents': 3, 'ok': 0, 'failed': 0, 'running': 3}}; model saw: \"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn274nkf59f (wf): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it.\"; root requests after the steer 2 (wait, final)"
+   ],
+   "child.text": [
+    true,
+    "[('w0_sleep_6_e44915_1', 1, 0), ('w2_sleep_6_a59804_1', 1, 0), ('w1_sleep_6_tryspawn_13a53b_1', 1, 0)] (name, CHILD, FULL)"
+   ],
+   "leverB": [
+    true,
+    "grandchild requests 0; child spawn result 'Script completed\\nWall time 6.3 seconds\\nOutput:\\ndone REJECTED Tool call blocked by PreToolUse hook: codex-ultra: sub-agents may not spawn further sub-agents; do the work yourself.. Tool: collaborationspawn_agent'"
+   ],
+   "post.count": [
+    true,
+    "70 PostToolUse calls in a 3-agent run: {'root:Bash': 44, 'root:collaborationspawn_agent': 3, 'child:Bash': 9, 'root:collaborationlist_agents': 14}"
+   ],
+   "spawn.adhoc_off": [
+    true,
+    "mode off: 'Script completed\\nWall time 0.1 seconds\\nOutput:\\nADHOC RESOLVED {\"task_name\":\"/root/adhoc_off\"}'; ad-hoc child CHILD=0"
+   ],
+   "stop.guard": [
+    true,
+    "turn=completed run=completed blocks=1; model saw: '<hook_prompt hook_run_id=\"stop:5:/tmp/cxu-scratch-m2/live/0.169.1-1/home/plugins/cache/codex-ultra-local/codex-ultra/0.1.0/hooks/hooks.json\">codex-ultra: workflow run wf_mwn27cab7y3b (stopwait) in this session is still running, but you are ending your turn. If its exec cell is still running in this '"
+   ],
+   "stop.once": [
+    true,
+    "turn=completed run=running blocks=1"
+   ],
+   "status.midrun": [
+    true,
+    "\"codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn27l09qp74 (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.\""
+   ],
+   "resume.adopt": [
+    true,
+    "run=completed same run=True spawns=3 journal started=3 adopted=3 results=3"
+   ],
+   "owner.guard": [
+    true,
+    "old cell g8:1: 'awned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/result.json\",\"result\":\"null\"}'"
+   ],
+   "cancel.cell": [
+    true,
+    "cell={'runId': 'wf_mwn284qeorjx', 'status': 'cancelled', 'interrupted': 3} thread=cancelled result.json=cancelled status banner='codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn284qeorjx (stopcancel): cancelled. Tell the user this in one sentence and take no other action this turn.'"
+   ],
+   "cancel.children": [
+    true,
+    "3 children, 0 reached their end stamp"
+   ],
+   "cancel.orphan": [
+    true,
+    "old cell g12:1: 'awned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn284qeorjx/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn284qeorjx/result.json\",\"result\":\"null\"}'"
+   ],
+   "readonly.warn": [
+    true,
+    "'run here. Mark this folder trusted in Codex (not untrusted) and start a new session, or choose a writable mode with /permissions. Tell the user this in one sentence and take no other action this turn.'"
+   ],
+   "readonly.fail": [
+    true,
+    "0 spawned; 's, the runtime or its paths. They can mark this folder trusted (trust_level = \\\\\"trusted\\\\\" under [projects] in config.toml, not \\\\\"untrusted\\\\\", which asks before every command) and start a new session, or choose a writable mode with /permissions; otherwise they can work without ultra (`ultra off`).\"]}'"
+   ],
+   "toggle.one": [
+    true,
+    "13 toggles; root requests [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], answered as a toggle 13, turns ['completed'], banner via ['hook/completed', 'item/completed', 'item/started', 'turn/completed']"
+   ],
+   "toggle.banner": [
+    true,
+    "ultra status: 'codex-ultra: mode OFF for this session (new sessions: off). No workflo'; ultra on: 'codex-ultra: mode ON for this session. Tell the user this in one sente'; ultra off: 'codex-ultra: mode OFF for this session. Tell the user this in one sent'; ultra default on: 'codex-ultra: new sessions now start with the mode on. Tell the user th'; ultra default off: 'codex-ultra: new sessions now start with the mode off. Tell the user t'"
+   ],
+   "noapproval": [
+    true,
+    "0 escalated"
+   ]
+  },
+  "detail": {
+   "_spawn": {
+    "steer_ctx": "[codex-ultra hook] The user's message is a codex-ultra command and is already handled: codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn274nkf59f (wf): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it.",
+    "deny": "Script completed\nWall time 0.1 seconds\nOutput:\nADHOC REJECTED Tool call blocked by PreToolUse hook: codex-ultra mode is on: start sub-agents only through a cxu workflow cell, which names them and sets fork_turns \"none\". The user can type `ultra off` to allow ad-hoc sub-agents.. Tool: collaborationspawn_agent",
+    "w1": "Script completed\nWall time 6.3 seconds\nOutput:\ndone REJECTED Tool call blocked by PreToolUse hook: codex-ultra: sub-agents may not spawn further sub-agents; do the work yourself.. Tool: collaborationspawn_agent",
+    "post": {
+     "root:Bash": 44,
+     "root:collaborationspawn_agent": 3,
+     "child:Bash": 9,
+     "root:collaborationlist_agents": 14
+    },
+    "brief": {
+     "runId": "wf_mwn274nkf59f",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 3,
+      "ok": 3,
+      "failed": 0,
+      "cached": 0,
+      "live": 3,
+      "adopted": 0,
+      "adoptVia": {},
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "blocked": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn274nkf59f/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn274nkf59f/result.json",
+     "result": "[\"R(w0 SLEEP=6)\",\"R(w1 SLEEP=6 TRYSPAWN)\",\"R(w2 SLEEP=6)\"]"
+    }
+   },
+   "_stop": {
+    "reason": "<hook_prompt hook_run_id=\"stop:5:/tmp/cxu-scratch-m2/live/0.169.1-1/home/plugins/cache/codex-ultra-local/codex-ultra/0.1.0/hooks/hooks.json\">codex-ultra: workflow run wf_mwn27cab7y3b (stopwait) in this session is still running, but you are ending your turn. If its exec cell is still running in this session, wait on it with `wait({cell_id: \"ID\", yield_time_ms: 1800000})`, ID being the cell id it reported. Otherwise run the workflow cell again with `runId: 'wf_mwn27cab7y3b'` added to the `cxu.main` options: finished agents are reused from its journal and running ones are adopted. If that cell is no longer in your context, its fn is saved in /tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27cab7y3b/script.js. If you can do neither, tell the user the run is paused: `ultra resume` continues it and `ultra cancel` stops it.</hook_prompt>"
+   },
+   "_orphan": {
+    "banner": {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn27l09qp74 (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    "brief": {
+     "runId": "wf_mwn27l09qp74",
+     "status": "completed",
+     "ungated": true,
+     "counts": {
+      "agents": 3,
+      "ok": 3,
+      "failed": 0,
+      "cached": 0,
+      "live": 0,
+      "adopted": 3,
+      "adoptVia": {
+       "running": 3
+      },
+      "followups": 0,
+      "respawned": 0,
+      "repaired": 0,
+      "degraded": 0,
+      "blocked": 0,
+      "fileResults": 3,
+      "noFile": 0,
+      "maxActive": 3
+     },
+     "failures": [],
+     "caps": [],
+     "gaps": [],
+     "notes": [],
+     "reportPath": "/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/report.md",
+     "resultPath": "/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/result.json",
+     "result": "[\"R(b0 SLEEP=20)\",\"R(b1 SLEEP=20)\",\"R(b2 SLEEP=20)\"]"
+    },
+    "types": [
+     "launched",
+     "started",
+     "started",
+     "started",
+     "launched",
+     "adopted",
+     "adopted",
+     "adopted",
+     "result",
+     "result",
+     "result",
+     "finished"
+    ],
+    "orphan_out": "Script completed\nWall time 0.0 seconds\nOutput:\n{\"runId\":\"wf_mwn27l09qp74\",\"status\":\"superseded\",\"ungated\":true,\"counts\":{\"agents\":3,\"ok\":0,\"failed\":0,\"cached\":0,\"live\":3,\"adopted\":0,\"adoptVia\":{},\"followups\":0,\"respawned\":0,\"repaired\":0,\"degraded\":0,\"blocked\":0,\"fileResults\":0,\"noFile\":0,\"maxActive\":3},\"failures\":[],\"caps\":[],\"gaps\":[],\"notes\":[],\"reportPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/report.md\",\"resultPath\":\"/tmp/codex-ultra-1000/w_85d33d5a/wf_mwn27l09qp74/result.json\",\"result\":\"null\"}"
+   },
+   "_toggles": [
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session (new sessions: off). No workflow run in this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra default on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: new sessions now start with the mode on. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra default off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: new sessions now start with the mode off. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra off",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode OFF for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn27l09qp74 (stopleave): running, phase 'Work', agents 3, ok 0, failed 0, running 3. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra status",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session (new sessions: off). Latest workflow run wf_mwn284qeorjx (stopcancel): cancelled. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    },
+    {
+     "cmd": "ultra on",
+     "turn": "completed",
+     "requests": 1,
+     "toggle_requests": 1,
+     "banner": "codex-ultra: mode ON for this session. Warning: this session's sandbox is read-only, so workflows cannot run here. Mark this folder trusted in Codex (not untrusted) and start a new session, or choose a writable mode with /permissions. Tell the user this in one sentence and take no other action this turn.",
+     "via": [
+      "hook/completed",
+      "item/completed",
+      "item/started",
+      "turn/completed"
+     ]
+    }
+   ]
+  }
+ }
+}

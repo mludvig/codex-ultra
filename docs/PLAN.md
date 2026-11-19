@@ -39,7 +39,7 @@ nothing is forked, vendored or executed.
 | D8 | anyOf claims audited at SubagentStop against the child rollout. Flow fails open, grade fails closed | [0008](adr/0008-audited-evidence-claims.md) |
 | D9 | Runtime-appended gate: scout → fn → verifiers given claim text only → critic loop. Skipping it stamps UNGATED | [0009](adr/0009-runtime-appended-gate.md) |
 | D10 | Explicit status set, monotonic time, `paused` on auth failure, no blind respawn | [0010](adr/0010-explicit-run-status-and-monotonic-time.md) |
-| D11 | Run state in `/tmp/codex-ultra-$UID/<homeKey>/` | [0011](adr/0011-run-state-under-tmp.md) |
+| D11 | Run state in `/tmp/codex-ultra-$UID/`; since ADR 0023 runs per project, the registry per home, a write probe and 7-day pruning | [0011](adr/0011-run-state-under-tmp.md), [0023](adr/0023-runs-per-project-fail-fast-read-only.md) |
 | D12 | Root Stop guard, restart rule and resume line for unfinished runs | [0012](adr/0012-stop-guard-and-restart-rule.md) |
 | D13 | `writes:true` needs a new user turn before `confirmed:true` is accepted | [0013](adr/0013-plan-confirmation-by-user-turn.md) |
 | D14 | Opt-in until a pre-registered eval with an ablation shows a gain | [0014](adr/0014-opt-in-until-eval.md) |
@@ -70,7 +70,7 @@ user: prompt | steer | "ultra ..."
 | native V2 children: user sandbox, fork_turns "none", CHILD text,       |
 |   write out/<task>.out + claims; verifiers get claim text only         |
 +------------------------------------------------------------------------+
-state   /tmp/codex-ultra-$UID/<sha256(realpath CODEX_HOME)[:12]>/   (ADR 0011)
+state   /tmp/codex-ultra-$UID/<repoKey>/<runId>/ ; registry .../.<sha256(realpath CODEX_HOME)[:12]>/ (ADR 0023)
 runtime ${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<ver>/cxu.js + current (ADR 0003)
 ```
 

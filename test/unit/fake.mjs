@@ -1,9 +1,11 @@
 // Test doubles for runtime/cxu.js under node: a fake Codex `tools` object whose children are timers.
 // exec_command runs real bash (so the 128 KiB argv limit and the state-dir shell code are exercised), with a
-// scratch CODEX_HOME per test: the runtime's state dir /tmp/codex-ultra-$UID/<hash>/ is then private to the test.
-import { readFileSync, writeFileSync, renameSync, mkdirSync, rmSync, realpathSync } from 'node:fs';
+// scratch CODEX_HOME and work dir per test: the runtime's registry /tmp/codex-ultra-$UID/.<hash>/ and its project dir
+// /tmp/codex-ultra-$UID/<repoKey>/ are then private to the test (ADR 0023). Every scratch env is removed after the file.
+import { readFileSync, writeFileSync, renameSync, mkdirSync, rmSync, rmdirSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { after } from 'node:test';
 
 export const SRC = readFileSync(new URL('../../runtime/cxu.js', import.meta.url), 'utf8');
 export const AF = (async () => {}).constructor;
@@ -13,15 +15,20 @@ export const sha = (s) => createHash('sha256').update(s).digest('hex');
 export const jsonl = (p) => readFileSync(p, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 
 let homeN = 0;
+const envs = [];
+after(() => { for (const e of envs) e.cleanup(); try { rmdirSync('/tmp/codex-ultra/unit'); } catch { /* another test file still runs */ } });
 export function scratch(tag, thread = '') {
-  const root = `/tmp/cxu-scratch-unit/${process.pid}-${tag}-${++homeN}`;
+  const root = `/tmp/codex-ultra/unit/${process.pid}-${tag}-${++homeN}`;
   rmSync(root, { recursive: true, force: true });
   mkdirSync(root + '/home', { recursive: true }); mkdirSync(root + '/w', { recursive: true });
   const home = realpathSync(root + '/home'), work = realpathSync(root + '/w');
-  const state = `/tmp/codex-ultra-${process.getuid()}/` + sha(home).slice(0, 12);
-  const repoKey = 'w_' + sha(work).slice(0, 8);
-  return { root, home, work, state, repoKey, thread, runDir: (id) => `${state}/runs/${repoKey}/${id}`,
-    cleanup() { rmSync(state, { recursive: true, force: true }); rmSync(root, { recursive: true, force: true }); } };
+  const uidDir = `/tmp/codex-ultra-${process.getuid()}`;
+  const state = uidDir + '/.' + sha(home).slice(0, 12);
+  const repoKey = 'w_' + sha(work).slice(0, 8), project = uidDir + '/' + repoKey;
+  const env = { root, home, work, state, repoKey, project, thread, runDir: (id) => `${project}/${id}`,
+    cleanup() { for (const d of [state, project, root]) rmSync(d, { recursive: true, force: true }); } };
+  envs.push(env);
+  return env;
 }
 
 export const taskOf = (m) => { const i = m.indexOf('\nTask:\n'); return i < 0 ? m : m.slice(i + 7).replace(/^ {2}/gm, ''); };

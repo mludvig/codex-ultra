@@ -21,7 +21,6 @@ usage: python3 -I test/live/m2_real.py smoke              one borderline exec tu
 import argparse
 import datetime
 import glob
-import hashlib
 import json
 import math
 import os
@@ -334,9 +333,8 @@ def build_one(H, i):
     w = H.fresh_work(rid)
     r = exec_run(H, rid, BUILD, w, tmo=2400)
     tr = read_trace(f'{H.base}/runs/{rid}')
-    state = f"/tmp/codex-ultra-{os.getuid()}/{hashlib.sha256(os.path.realpath(H.home).encode()).hexdigest()[:12]}"
     wfs = []
-    for f in sorted(glob.glob(f'{state}/runs/{rid}_*/wf_*/result.json')):  # cxu.js repoKey: <workdir name>_<sha8>
+    for f in sorted(glob.glob(f'{scratch.project_dir(w)}/wf_*/result.json')):
         res = json.load(open(f))
         outs = glob.glob(os.path.join(os.path.dirname(f), 'out', '*.out'))
         hollow = [os.path.basename(o) for o in outs if HOLLOW.search(open(o, errors='replace').read())]
@@ -499,8 +497,8 @@ def main():
             list(ex.map(lambda i: toggle_session(H, i), range(a.n)))
     elif a.cmd == 'build':
         H = Home(a.label, [f'D{i}' for i in range(a.n)])
-        shutil.rmtree(f"/tmp/codex-ultra-{os.getuid()}/{hashlib.sha256(os.path.realpath(H.home).encode()).hexdigest()[:12]}",
-                      ignore_errors=True)  # build_one reads this home's run dirs; a rerun must not see the last batch's
+        for i in range(a.n):  # build_one reads these work dirs' runs; a rerun must not see the last batch's
+            shutil.rmtree(scratch.project_dir(H.work(f'D{i}')), ignore_errors=True)
         if os.path.isfile(a.agents):  # default: the user's instructions, as in the session of report 22
             shutil.copy(a.agents, H.home + '/AGENTS.md')
         with ThreadPoolExecutor(a.n) as ex:

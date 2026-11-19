@@ -1,6 +1,6 @@
 # 0011. Run state under /tmp, namespaced by CODEX_HOME
 
-- Status: Accepted (2026-11-14)
+- Status: Accepted (2026-11-14). Layout partly superseded by ADR 0023 (2026-11-19): runs per project, registry in `.<homeKey>/`.
 - Date: 2026-11-13
 
 ## Context

@@ -148,8 +148,7 @@ def child_cell(name, f, task, log):
             f'await sh({js(w)});\nawait sh({stamp("end")});\ntext("done");')
 
 
-def state_dir(home):
-    return f'/tmp/codex-ultra-{os.getuid()}/' + hashlib.sha256(os.path.realpath(home).encode()).hexdigest()[:12]
+state_dir = scratch.registry_dir
 
 
 def jsonl(p):
@@ -196,7 +195,8 @@ class Env:
         self.home = scratch.make_home(self.base + '/home', mock_port=self.mock.m.port, trusted_dirs=[self.work],
                                       catalog=scratch.dump_catalog(binary, self.base + '/catalog.json'))
         self.state = state_dir(self.home)
-        shutil.rmtree(self.state, ignore_errors=True)
+        for d in (self.state, scratch.project_dir(self.work)):
+            shutil.rmtree(d, ignore_errors=True)
         self.nsrv = 0
         self.srv = self.server()
 

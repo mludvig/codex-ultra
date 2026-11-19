@@ -25,7 +25,7 @@ TXT = {n: (PLUGIN / 'text' / f'{n}.md').read_text().strip() for n in ('SPARSE', 
 
 
 class Env:
-    """A scratch CODEX_HOME + PLUGIN_DATA, and the runtime state dir the hook derives from CODEX_HOME."""
+    """A scratch CODEX_HOME + PLUGIN_DATA, the runtime registry the hook derives from CODEX_HOME, and a project dir."""
 
     def __init__(self, root):
         self.root = root
@@ -33,8 +33,9 @@ class Env:
         self.data = root / 'data'
         base = Path(f'/tmp/codex-ultra-{os.getuid()}')
         base.mkdir(mode=0o700, exist_ok=True)  # as the runtime makes it (cxu.js ENV_CMD)
-        self.state = base / hashlib.sha256(self.home.encode()).hexdigest()[:12]
+        self.state = base / ('.' + hashlib.sha256(self.home.encode()).hexdigest()[:12])  # ADR 0023
         self.sid = str(uuid.uuid4())
+        self.project = base / f'contract_{self.sid[:8]}'
         self.n = 0
 
     def hook(self, ev, **kw):
@@ -58,21 +59,25 @@ class Env:
     def thread(self, status, run_id='wf_abc', name='rev'):
         d = self.state / 'threads'
         d.mkdir(parents=True, exist_ok=True)
-        run_dir = self.state / 'runs' / 'w_1' / run_id
+        run_dir = self.project / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
-        (d / f'{self.sid}.json').write_text(json.dumps({'runId': run_id, 'name': name, 'repoKey': 'w_1',
+        (d / f'{self.sid}.json').write_text(json.dumps({'runId': run_id, 'name': name, 'repoKey': self.project.name,
                                                          'runDir': str(run_dir), 'status': status}))
         return run_dir
 
 
 @pytest.fixture
 def E():
-    root = Path(f'/tmp/cxu-scratch-contract-{os.getpid()}-{uuid.uuid4().hex[:6]}')
+    root = Path(f'/tmp/codex-ultra/contract/{os.getpid()}-{uuid.uuid4().hex[:6]}')
     (root / 'home').mkdir(parents=True)
     e = Env(root)
     yield e
-    shutil.rmtree(e.state, ignore_errors=True)
-    shutil.rmtree(root, ignore_errors=True)
+    for d in (e.state, e.project, root):
+        shutil.rmtree(d, ignore_errors=True)
+    try:
+        root.parent.rmdir()
+    except OSError:
+        pass
 
 
 def ctx(out):
@@ -126,6 +131,22 @@ def test_on_off_status_banners_and_cadence(E):
     out = E.prompt('$ultra off')
     assert not blocked(out) and ctx(out) == TXT['EXIT'] + '\n\n' + note('codex-ultra: mode OFF for this session.')
     assert E.prompt('next') is None  # EXIT only once
+
+
+def test_on_warns_when_the_session_is_read_only(E):
+    """Report 23: under Codex's :read-only profile the runtime cannot write its state; `ultra on` says so."""
+    tr = E.root / 'rollout.jsonl'
+    root = {'path': {'type': 'special', 'value': {'kind': 'root'}}, 'access': 'read'}
+    tmp = {'path': {'type': 'special', 'value': {'kind': 'slash_tmp'}}, 'access': 'write'}
+    tc = lambda *es: json.dumps({'type': 'turn_context', 'payload': {'permission_profile': {
+        'type': 'managed', 'file_system': {'type': 'restricted', 'entries': list(es)}}}})
+    tr.write_text('\n'.join([json.dumps({'type': 'session_meta', 'payload': {}}), tc(root), '{"type":"event_msg"}']) + '\n')
+    out = E.hook('UserPromptSubmit', prompt='ultra on', turn_id='t1', transcript_path=str(tr))
+    assert "Warning: this session's sandbox is read-only" in ctx(out) and '/permissions' in ctx(out)
+    with tr.open('a') as f:
+        f.write(tc(root, tmp) + '\n')  # the user switched with /permissions
+    assert ctx(E.hook('UserPromptSubmit', prompt='ultra on', turn_id='t2', transcript_path=str(tr))) == note(
+        'codex-ultra: mode ON for this session.')
 
 
 def test_status_shows_phase_and_counts_from_progress(E):

@@ -49,10 +49,10 @@ Each `codex exec` call is a new session. There, use `ultra default on` or the `u
 - **Esc:** ends the turn, but the sub-agents keep running. `ultra resume` picks the run up again.
 - **Long runs:** after 29 minutes the cell returns `incomplete` and Codex tells you; the sub-agents keep running. Reply "continue" or `ultra resume`.
 
-**Output:** Codex writes the answer itself. Each run also saves `report.md`, `result.json` and `journal.jsonl` in its own folder. To find the newest:
+**Output:** Codex writes the answer itself. Each run also saves `report.md`, `result.json` and `journal.jsonl` in its own folder, `/tmp/codex-ultra-$UID/<project>_<hash>/<runId>/`. Finished runs are deleted after 7 days. To find the newest:
 
 ```sh
-ls -dt /tmp/codex-ultra-$(id -u)/*/runs/*/*/ | head -1
+ls -dt /tmp/codex-ultra-$(id -u)/*/wf_*/ | head -1
 ```
 
 **Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. If your instructions ask for a plan check, Codex confirms the plan with you before the workflow starts, and writes the implement agents' tasks itself. Sub-agents don't ask you. One that can do none of its step answers `BLOCKED:`, and the run is then `degraded` (ADR 0022). Sub-agents can't write `.git`, so Codex makes any commits itself. A runtime-enforced plan → confirm → implement flow is planned.
@@ -60,8 +60,9 @@ ls -dt /tmp/codex-ultra-$(id -u)/*/runs/*/*/ | head -1
 ## Install
 
 You need:
-- codex-cli 0.167.1, 0.167.2 or 0.168.0. Later versions are untested, and Codex's code mode is still under development.
-- Python 3.11 or later.
+- codex-cli 0.167.1, 0.167.2, 0.168.0, 0.169.1 or 0.170.0. Other versions are untested, and Codex's code mode is still under development.
+- Python 3.11 or later for `cxu_admin.py`. If your `python3` is older, run it with a newer one, such as `python3.13`.
+- A writable sandbox in the folders where you use it. Codex runs a folder it has no trust entry for read-only, and workflows then stop with a hint; `ultra on` warns about it too. Mark the folder trusted, either at Codex's trust prompt or with `trust_level = "trusted"` under `[projects."<path>"]` in `config.toml`, or choose a writable mode with `/permissions`. Don't use `untrusted`: Codex then asks you before every command.
 
 **Try it on a copy of your Codex home first:**
 
@@ -85,7 +86,7 @@ python3 -I tools/cxu_admin.py doctor            # read-only check: every line sh
 codex exec 'ultra status'                       # one sentence quoting the hook: mode, default for new sessions, latest run
 ```
 
-**Updating after a `git pull`.** Run `codex plugin add codex-ultra@codex-ultra-local` again: it refreshes the cached copy even when the version is unchanged. Then run `cxu_admin.py trust --apply`, because a changed hook file no longer matches its trust row, and `doctor`.
+**Updating after a `git pull`.** Run `cxu_admin.py install --apply`, which copies the new runtime. Then run `codex plugin add codex-ultra@codex-ultra-local` again: it refreshes the cached copy even when the version is unchanged. Then run `cxu_admin.py trust --apply`, because a changed hook file no longer matches its trust row, and `doctor`.
 
 **What `install` changes.** These changes apply to every session in that Codex home, even with the mode off:
 - It copies the runtime to `${XDG_DATA_HOME:-~/.local/share}/codex-ultra/`.

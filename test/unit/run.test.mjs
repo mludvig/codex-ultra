@@ -1,7 +1,7 @@
 // Behaviour of runtime/cxu.js run()/main() against fake children: failures, repair, resume, statuses, caps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync, readdirSync, chmodSync, utimesSync } from 'node:fs';
 import { scratch, makeFake, load, fnOf, jsonl, sleep, SRC } from './fake.mjs';
 
 const S = { type: 'object', properties: { n: { type: 'number' } }, required: ['n'], additionalProperties: false };
@@ -242,7 +242,7 @@ test('the frame carries provenance, worker rules, the evidence rule and the resu
   env.cleanup();
 });
 
-test('ADR 0011: state lives in a 0700 dir keyed by CODEX_HOME; main() returns a brief of at most 3000 chars', async () => {
+test('ADR 0023: runs live in a 0700 project dir, the registry in one keyed by CODEX_HOME; main() returns a brief of at most 3000 chars', async () => {
   const env = scratch('brief');
   const cxu = await load(makeFake(env).tools);
   const out = await cxu.main({ name: 'br', fn: fnOf("return { big: 'q\"'.repeat(20000), more: await parallel(Array.from({ length: 9 }, (_, i) => () => agent('FAILCHILD ' + i + ' ' + 'z'.repeat(300)))) };"), pollMs: 5 });
@@ -250,9 +250,9 @@ test('ADR 0011: state lives in a 0700 dir keyed by CODEX_HOME; main() returns a 
   const b = JSON.parse(out);
   assert.equal(b.status, 'failed'); assert.equal(b.ungated, true); assert.match(b.result, /truncated; full result in resultPath/);
   assert.equal(b.failures.length, 6); assert.ok(existsSync(b.resultPath) && existsSync(b.reportPath));
-  assert.ok(b.resultPath.startsWith(env.state + '/runs/' + env.repoKey + '/'));
+  assert.ok(b.resultPath.startsWith(env.project + '/wf_'));
   const mode = (p) => statSync(p).mode & 0o777;
-  assert.equal(mode(env.state), 0o700); assert.equal(mode(env.state.replace(/\/[^/]+$/, '')), 0o700);
+  for (const d of [env.state, env.project, env.state.replace(/\/[^/]+$/, '')]) assert.equal(mode(d), 0o700, d);
   // adversarial inputs: long failures, caps, notes and a result full of characters JSON escapes
   const r = { runId: 'wf_x', status: 'degraded', ungated: true, counts: { agents: 1 }, failures: Array(50).fill('f'.repeat(1000)), caps: Array(9).fill('"'.repeat(900)),
     gaps: [], notes: Array(9).fill('\u0001'.repeat(900)), reportPath: '/p/r.md', resultPath: '/p/result.json', result: '\u0002"'.repeat(50000) };
@@ -330,4 +330,38 @@ test('progress.json shows the phase and running agents while the run is live (ul
   assert.equal(r.status, 'completed');
   assert.ok(seen.some((s) => s.phase === 'Scan' && s.counts.agents === 2 && s.counts.running === 2), JSON.stringify(seen.slice(-3)));
   env.cleanup();
+});
+
+test('ADR 0023: a read-only state dir fails fast with the trust hint, in main() and cancel()', async () => {
+  const env = scratch('readonly');
+  mkdirSync(env.project, { recursive: true, mode: 0o700 }); chmodSync(env.project, 0o500);
+  try {
+    const F = makeFake(env);
+    const b = JSON.parse(await (await load(F.tools)).main({ name: 'ro', fn: fnOf("return await agent('a');"), pollMs: 5 }));
+    assert.equal(b.status, 'failed'); assert.equal(F.calls.spawn, 0);
+    assert.match(b.failures[0], /read-only/); assert.match(b.failures[0], /"trusted"/); assert.match(b.failures[0], /\/permissions/);
+    assert.match(b.failures[0], /do not patch tools/); assert.ok(b.failures[0].includes(env.project));
+    const c = JSON.parse(await (await load(makeFake(env).tools)).cancel('wf_x'));
+    assert.equal(c.status, 'failed'); assert.match(c.failures[0], /read-only/);
+  } finally { chmodSync(env.project, 0o700); }
+});
+
+test('ADR 0023: a run prunes finished runs and names/ records older than 7 days, never unfinished runs', async () => {
+  const env = scratch('prune');
+  const old = new Date(Date.now() - 8 * 86400e3);
+  const mk = (id, status) => {
+    mkdirSync(env.runDir(id) + '/out', { recursive: true });
+    if (status) writeFileSync(env.runDir(id) + '/result.json', JSON.stringify({ runId: id, status, result: { status: 'completed' } }) + '\n');
+  };
+  mk('wf_olddone', 'completed'); mk('wf_oldcancel', 'cancelled'); mk('wf_oldpaused', 'paused'); mk('wf_oldnores', null); mk('wf_newdone', 'degraded');
+  for (const id of ['wf_olddone', 'wf_oldcancel', 'wf_oldpaused']) utimesSync(env.runDir(id) + '/result.json', old, old);
+  utimesSync(env.runDir('wf_oldnores'), old, old);
+  mkdirSync(env.state + '/names', { recursive: true });
+  writeFileSync(env.state + '/names/old_abcdef_1', '{}'); utimesSync(env.state + '/names/old_abcdef_1', old, old);
+  writeFileSync(env.state + '/names/new_abcdef_1', '{}');
+  const r = await (await load(makeFake(env).tools)).run({ name: 'pr', fn: fnOf("return await agent('a');"), pollMs: 5 });
+  assert.equal(r.status, 'completed');
+  assert.deepEqual(readdirSync(env.project).sort(), ['wf_newdone', 'wf_oldnores', 'wf_oldpaused', r.runId].sort());
+  const names = readdirSync(env.state + '/names');
+  assert.ok(!names.includes('old_abcdef_1') && names.includes('new_abcdef_1'), names.join(' '));
 });

@@ -23,6 +23,7 @@ The first line loads the runtime from disk; keep it exactly as written. Do not a
 - `phase('Name')` and `log('msg')` record progress. `args` is the object you passed in.
 - Children use the current model by default. Pass `effort: 'low'` for mechanical sub-tasks.
 - `cxu.main` returns JSON `{runId, status, counts, failures, caps, notes, reportPath, resultPath, result}`. `status` is `completed` (every agent returned; it does not mean their claims are right, and `ungated: true` means nothing in the run was independently checked); `degraded` (some agents failed or answered `BLOCKED:`, listed in `failures`); `failed`; `incomplete` (a cap or the time limit was hit: tell the user, who can say "continue"); or `paused` (credentials failed: ask the user to re-authenticate, then continue). `result` is cut at 3000 chars; the full result is in `resultPath` (read it with exec_command).
+- If a failure says codex-ultra cannot run (tools missing, or a read-only sandbox), tell the user what it says and how to fix it, then stop. Never wrap or patch `tools`, the runtime or its paths to get around it.
 - Continue or resume: run the cell again with `runId: '<runId>'` added; unchanged agent() calls (in call order) come from the journal, and agents still running are adopted, not started again.
 
 ## Quality patterns

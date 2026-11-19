@@ -40,6 +40,18 @@ def daemon_socket(home):
     return f'/tmp/codex-daemon-{os.getuid()}/' + hashlib.sha256(link.encode()).hexdigest()
 
 
+def registry_dir(home):
+    """The runtime's threads/ and names/ dir for a CODEX_HOME (cxu.js ENV_CMD, ADR 0023)."""
+    return f'/tmp/codex-ultra-{os.getuid()}/.' + hashlib.sha256(os.path.realpath(home).encode()).hexdigest()[:12]
+
+
+def project_dir(work):
+    """The runtime's run dirs for a work dir that is a git toplevel (cxu.js ENV_CMD repoKey, ADR 0023)."""
+    r = os.path.realpath(work)
+    return (f'/tmp/codex-ultra-{os.getuid()}/' + re.sub(r'[^A-Za-z0-9._-]', '_', os.path.basename(r))[:24] + '_'
+            + hashlib.sha256(r.encode()).hexdigest()[:8])
+
+
 def sandbox_path(binary, base):
     """PATH with a codex-linux-sandbox alias for binary. Codex makes no alias for a CODEX_HOME under /tmp, so a sandboxed
     command fails with `bwrap: execvp codex-linux-sandbox` unless the caller's PATH already holds one (report 21, finding 2)."""

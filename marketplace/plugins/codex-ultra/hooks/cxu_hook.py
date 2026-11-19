@@ -2,8 +2,8 @@
 """codex-ultra plugin hook (PLAN §3.2): SessionStart, UserPromptSubmit, PreToolUse, SubagentStart, Stop.
 
 Reads one hook event as JSON on stdin and prints the hook's JSON output, if any.
-Mode state is per session in $PLUGIN_DATA (per CODEX_HOME; survives reboots). Run state is the runtime's
-/tmp/codex-ultra-$UID/<homeKey>/ (ADR 0011), which this hook only reads.
+Mode state is per session in $PLUGIN_DATA (per CODEX_HOME; survives reboots). Run state is the runtime's registry
+/tmp/codex-ultra-$UID/.<homeKey>/ and the run dirs it names (ADR 0023), which this hook only reads.
 """
 import hashlib
 import json
@@ -60,7 +60,7 @@ def save(sid, st):
 
 
 def state_dir():
-    """The runtime's state dir for this CODEX_HOME (cxu.js ENV_CMD); None unless /tmp/codex-ultra-$UID is ours."""
+    """The runtime's registry for this CODEX_HOME (cxu.js ENV_CMD); None unless /tmp/codex-ultra-$UID is ours."""
     b = f'/tmp/codex-ultra-{os.getuid()}'
     try:
         s = os.lstat(b)
@@ -69,7 +69,28 @@ def state_dir():
     if not stat.S_ISDIR(s.st_mode) or s.st_uid != os.getuid():
         return None
     home = os.path.realpath(os.environ.get('CODEX_HOME') or os.path.expanduser('~/.codex'))
-    return Path(b) / hashlib.sha256(home.encode()).hexdigest()[:12]
+    return Path(b) / ('.' + hashlib.sha256(home.encode()).hexdigest()[:12])
+
+
+def read_only(transcript):
+    """True if the session's latest turn_context grants no write path, where the runtime cannot write its state
+    (report 23). The TUI's :read-only profile and an app-server thread with sandbox read-only both record a restricted
+    file system without one; only the TUI also names the profile id."""
+    try:
+        with open(transcript or '', 'rb') as f:
+            f.seek(max(0, f.seek(0, 2) - (1 << 20)))
+            lines = f.read().splitlines()
+    except OSError:
+        return False
+    for line in reversed(lines):
+        if b'"turn_context"' in line:
+            try:
+                p = json.loads(line).get('payload') or {}
+            except ValueError:
+                continue
+            fs = (p.get('permission_profile') or {}).get('file_system') or {}
+            return fs.get('type') == 'restricted' and not any(e.get('access') == 'write' for e in fs.get('entries') or [])
+    return False
 
 
 def thread_run(sid):
@@ -169,7 +190,7 @@ def session_start(inp, st):
     return ctx
 
 
-def toggle(cmd, st, sid, steer):
+def toggle(cmd, st, sid, steer, transcript):
     """(banner, context). The hook hands a banner to the model to relay; resume/cancel give it a directive instead."""
     t, _ = thread_run(sid)
     live = t if t and t.get('status') in UNFINISHED else None
@@ -181,7 +202,10 @@ def toggle(cmd, st, sid, steer):
         st['on'] = True
         if not steer and not st['entered']:  # a steer gets FULL at the next turn
             enter(st, ctx)
-        return 'codex-ultra: mode ON for this session.', ctx
+        return 'codex-ultra: mode ON for this session.' + (
+            " Warning: this session's sandbox is read-only, so workflows cannot run here. Mark this folder trusted in "
+            "Codex (not untrusted) and start a new session, or choose a writable mode with /permissions."
+            if read_only(transcript) else ''), ctx
     if cmd == 'off':
         st['on'] = False
         if not steer and st['entered']:  # a steer gets EXIT at the next turn
@@ -211,7 +235,8 @@ def user_prompt(inp, st):
         st['turns'] = (st['turns'] + [tid])[-32:]
     m = TOGGLE.match(prompt)
     if m:  # ADR-0021: a toggle reaches the model with its banner; it is never blocked
-        banner, ctx = toggle(' '.join(m.group(1).lower().split()), st, inp['session_id'], steer)
+        banner, ctx = toggle(' '.join(m.group(1).lower().split()), st, inp['session_id'], steer,
+                             inp.get('transcript_path'))
         if banner:
             ctx.append(f"[codex-ultra hook] The user's message is a codex-ultra command and is already handled: {banner} "
                        + ("Tell the user this in one sentence; if a workflow cell is running, then resume waiting on it."

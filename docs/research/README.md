@@ -41,6 +41,7 @@ Implementation round (2026-11-14; Codex 0.167.1, 0.167.2 and 0.168.0):
 | 20 | [m2-real-model](20-m2-real-model.md) | M2 real-model checks with the shipped FULL: over-trigger 0/84 borderline and 50/50 substantive; steer 5/5; FULL re-injected after 16/16 compactions; the approval reviewer looks like a root in traces |
 | 21 | [toggles-reach-the-model](21-toggles-reach-the-model.md) | ADR 0021: toggles pass through with their banner; real model relays it 12/12 in one sentence with no tool call; mock 48/48 on 0.168.0 and 0.169.0; sandbox alias needed on PATH for `/tmp` homes |
 | 22 | [workers-do-the-step](22-workers-do-the-step.md) | ADR 0022: under the user's AGENTS.md, implement agents refused when the root pasted the user's request (quoted consent) or the frame named plan rules; with root-written implement prompts and a `BLOCKED:` marker, sub-agents built the feature in 5/5 real-model sessions (HEAD also 5/5); amending AGENTS.md to exempt sub-agents does not fix a root that pastes the request (2/5) |
+| 23 | [read-only-sandbox](23-read-only-sandbox.md) | ADR 0023: an untrusted-by-omission folder runs `:read-only`, so the runtime cannot write state; 6.1 escalated every runtime command (194 reviews, ~40% of tokens), 6.2 stopped. Runs now per project, a write probe fails fast with a trust hint, `ultra on` warns, 7-day pruning; mock 52/52 on 0.170.0 and 0.169.1 |
 
 `experiments/` holds the scripts the agents wrote (hooks, MCP probes, code-mode
 runtime prototypes, runners). Bulky traces and scratch homes are not kept; they

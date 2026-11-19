@@ -2,8 +2,8 @@
 // This file is an AsyncFunction BODY that returns the API object (PLAN §3.1):
 //   const cxu = await new (async () => {}).constructor(SOURCE)();
 //   text(await cxu.main({ name, goal, args, fn: async ({ agent, parallel, pipeline, phase, log, args }) => { ... } }));
-// Children are native V2 agents driven through tools.collaboration__*. State lives under
-// /tmp/codex-ultra-$UID/<sha256(realpath CODEX_HOME)[:12]>/ (ADR 0011).
+// Children are native V2 agents driven through tools.collaboration__*. Runs live in
+// /tmp/codex-ultra-$UID/<repoKey>/<runId>/, the hook registry in /tmp/codex-ultra-$UID/.<homeKey>/ (ADR 0023).
 const VERSION = 'cxu/0.1.0';
 const T = globalThis.tools;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -144,20 +144,40 @@ async function writeText(path, data, append) {
 const rmCmd = (path) => '{ [ ! -e ' + q(path) + ' ] || rm -- ' + q(path) + '; }';
 const readJson = async (path) => { try { return JSON.parse(await readText(path)); } catch { return null; } };
 
-// ADR-0011: state dir from the cell's nested shell (it inherits CODEX_HOME and CODEX_THREAD_ID).
+// ADR-0023: state dirs from the cell's nested shell (it inherits CODEX_HOME and CODEX_THREAD_ID). Registry
+// /tmp/codex-ultra-$UID/.<sha256(realpath CODEX_HOME)[:12]>/{threads,names}, runs in /tmp/codex-ultra-$UID/<repoKey>/.
+// chmod and mkdir fail silently in a read-only sandbox, so a real write probe decides (report 23).
 const ENV_CMD = [
-  'umask 077; u=$(id -u); b=/tmp/codex-ultra-$u; mkdir -p "$b"',
-  '{ [ -O "$b" ] && [ ! -L "$b" ]; } || { echo "unsafe state dir $b" >&2; exit 3; }; chmod 700 "$b"',
-  'h=$(realpath -m "${CODEX_HOME:-$HOME/.codex}"); s=$b/$(printf %s "$h" | sha256sum | cut -c1-12)',
-  'mkdir -p "$s/threads" "$s/names" "$s/runs"',
+  'umask 077; u=$(id -u); b=/tmp/codex-ultra-$u; mkdir -p "$b" 2>/dev/null',
+  'if [ -e "$b" ] || [ -L "$b" ]; then { [ -O "$b" ] && [ -d "$b" ] && [ ! -L "$b" ]; } || { echo "unsafe state dir $b" >&2; exit 3; }; chmod 700 "$b" 2>/dev/null; fi',
+  'h=$(realpath -m "${CODEX_HOME:-$HOME/.codex}"); s=$b/.$(printf %s "$h" | sha256sum | cut -c1-12)',
   'r=$(git rev-parse --show-toplevel 2>/dev/null || pwd); r=$(realpath -m "$r")',
-  'printf "%s\\n%s\\n%s_%s\\n" "$s" "${CODEX_THREAD_ID:-}" "$(printf %s "${r##*/}" | tr -c "A-Za-z0-9._-" _ | cut -c1-24)" "$(printf %s "$r" | sha256sum | cut -c1-8)"',
+  'k=$(printf %s "${r##*/}" | tr -c "A-Za-z0-9._-" _ | cut -c1-24)_$(printf %s "$r" | sha256sum | cut -c1-8)',
+  'mkdir -p "$s/threads" "$s/names" "$b/$k" 2>/dev/null',
+  'for d in "$s/names" "$b/$k"; do t=$d/.probe.$$; if ( : > "$t" ) 2>/dev/null; then rm -- "$t"; else echo "CXU_READONLY $d"; exit 4; fi; done',
+  'printf "%s\\n%s\\n%s\\n" "$s" "${CODEX_THREAD_ID:-}" "$k"',
 ].join('\n');
+const readOnlyHint = (dir) => 'codex-ultra cannot run: this session\'s sandbox is read-only, so the runtime cannot write its state in ' + dir +
+  '. Tell the user so, and do not patch tools, the runtime or its paths. They can mark this folder trusted (trust_level = "trusted" ' +
+  'under [projects] in config.toml, not "untrusted", which asks before every command) and start a new session, or choose a ' +
+  'writable mode with /permissions; otherwise they can work without ultra (`ultra off`).';
 async function getEnv() {
-  const [state, thread, repoKey] = (await sh(ENV_CMD)).trim().split('\n').slice(-3);
+  let out;
+  try { out = await sh(ENV_CMD); } catch (e) {
+    const m = /CXU_READONLY (\S+)/.exec(errMsg(e));
+    if (m) throw Object.assign(new Error(readOnlyHint(m[1])), { readOnly: true });
+    throw e;
+  }
+  const [state, thread, repoKey] = out.trim().split('\n').slice(-3);
   if (!state || !state.startsWith('/tmp/codex-ultra-') || !repoKey) throw new Error('codex-ultra: could not resolve the state dir');
-  return { state, thread: thread || null, repoKey };
+  return { state, thread: thread || null, repoKey, project: state.replace(/\/[^/]*$/, '') + '/' + repoKey };
 }
+// ADR-0023: drop this project's finished runs and this home's names/ records once they are 7 days old. A run with
+// no result.json or an UNFINISHED status stays. result.json starts {"runId":..,"status":..} (run() and cancel()).
+const pruneCmd = (env, keep) => 'find ' + q(env.project) + ' -mindepth 2 -maxdepth 2 -name result.json -mmin +10080 | ' +
+  'while IFS= read -r f; do d=${f%/result.json}; [ "$d" = ' + q(keep) + ' ] && continue; ' +
+  'case "$(sed -n \'1s/^{"runId":"[^"]*","status":"\\([a-z]*\\)".*/\\1/p\' "$f")" in completed|degraded|failed|cancelled) rm -r -- "$d";; esac; done; ' +
+  'find ' + q(env.state + '/names') + ' -type f -mmin +10080 -exec rm -- {} +; true';
 
 // ---------------- minimal JSON Schema validator ----------------
 function validate(v, s, p = '', errs = []) {
@@ -576,7 +596,8 @@ async function run(o) {
     if (t && t.runId && t.name === name && t.repoKey === env.repoKey && UNFINISHED.has(t.status)) { runId = t.runId; adoptedFrom = 'thread:' + t.status; }
   }
   runId = runId || 'wf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const base = env.state + '/runs/' + env.repoKey + '/' + runId;
+  const base = env.project + '/' + runId;
+  try { await sh(pruneCmd(env, base)); } catch { /* pruning never stops a run */ }
   const cfg = { runId, base, state: env.state, concurrency: o.concurrency || 8, maxAgents: o.maxAgents || 64, wallMs: o.wallMs || 1740000,
     maxRepairs: o.maxRepairs ?? 5, pollMs: o.pollMs || 0 };
   const R = makeRun(cfg);
@@ -608,6 +629,7 @@ async function run(o) {
   if (lost) R.J.chain.catch(() => {}); else { await R.J.chain; await watching; } // so its last progress.json lands before ours
   const status = statusOf(R, error);
   const { phases, curPhase, ...counts } = R.st;
+  // ADR-0023: runId, then status, open result.json; pruneCmd reads them with sed.
   const res = { runId, status, ungated: true, name, goal: o.goal ?? null, runtime: VERSION, ms: Date.now() - t0, counts, phases, agents: R.agentRecs.sort((a, b) => a.n - b.n),
     failures: R.failures, caps: R.caps, gaps: [], notes: R.notes, error, result, logs: R.logs,
     runDir: base, resultPath: base + '/result.json', reportPath: base + '/report.md', journalPath: base + '/journal.jsonl' };
@@ -654,12 +676,21 @@ async function main(o) {
   if (missing.length) {
     return JSON.stringify({ status: 'failed', ungated: true, failures: ['codex-ultra cannot run: tools missing in this cell: ' + missing.join(', ') + '. Run cxu_admin.py doctor.'] });
   }
-  return brief(await run(o));
+  let r;
+  try { r = await run(o); } catch (e) {
+    if (e && e.readOnly) return JSON.stringify({ status: 'failed', ungated: true, failures: [e.message] });
+    throw e;
+  }
+  return brief(r);
 }
 // `ultra cancel`: mark the run cancelled and interrupt its unfinished children (PLAN §4).
 async function cancel(runId) {
-  const env = await getEnv();
-  const base = env.state + '/runs/' + env.repoKey + '/' + runId;
+  let env;
+  try { env = await getEnv(); } catch (e) {
+    if (e && e.readOnly) return JSON.stringify({ runId, status: 'failed', failures: [e.message] });
+    throw e;
+  }
+  const base = env.project + '/' + runId;
   const R = makeRun({ base });
   OWNER = null;
   if (!R.J.load(await readText(base + '/journal.jsonl'))) return JSON.stringify({ runId, status: 'failed', failures: ['no journal for this run in ' + base] });
