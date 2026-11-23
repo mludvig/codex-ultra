@@ -2,8 +2,8 @@
 """M2 real-model checks (PLAN §8): over-trigger, steer and compaction with the plugin's FULL, on the user's model.
 
 Each batch gets one scratch home under /tmp/cxu-scratch-m2/real/, set up the way a user would set one up:
-the user's config.toml minus MCP servers and hooks (scratch.make_home), `cxu_admin install --apply`, the real
-`codex plugin marketplace add` and `codex plugin add`, `cxu_admin trust --apply`, and the mode default turned on
+the user's config.toml minus MCP servers and hooks (scratch.make_home), `./codex-ultra install` (the real
+`codex plugin marketplace add` and `codex plugin add`, and the trust rows), and the mode default turned on
 by writing PLUGIN_DATA/default (the file `ultra default on` writes; m2_live mode.default). No hook-trust bypass.
 Every run works in a fresh git copy of test/live/fixtures/tasktrack (report 16's toy repo) and records a
 rollout trace (CODEX_ROLLOUT_TRACE_ROOT).
@@ -42,7 +42,7 @@ X = '/tmp/cxu-scratch-m2/real'
 BIN = os.path.expanduser('~/.codex/packages/app-server-daemon/releases/0.168.0-x86_64-unknown-linux-musl/bin/codex')
 FIX = os.path.join(HERE, 'fixtures', 'tasktrack')
 PROMPTS = json.load(open(os.path.join(HERE, 'fixtures', 'prompts.json')))
-PID, PDATA = 'codex-ultra@codex-ultra-local', 'plugins/data/codex-ultra-codex-ultra-local'
+PDATA = 'plugins/data/codex-ultra-codex-ultra-local'
 FULL = '<!-- cxu:full v1 -->'
 STEER = 'Steer: also include the word BANANA and the number of sub-agents the workflow ran in your final answer.'
 BORDER = [k for k in PROMPTS if k[0] in 'BHE']
@@ -70,11 +70,9 @@ class Home:
         self.xdg = self.base + '/xdg'
         self.home = scratch.make_home(self.base + '/home', managed=False, trusted_dirs=[self.work(w) for w in workdirs])
         self.env = dict(os.environ, CODEX_HOME=self.home, XDG_DATA_HOME=self.xdg, PATH=scratch.sandbox_path(BIN, self.base))
-        admin = lambda c: [sys.executable, '-I', REPO + '/tools/cxu_admin.py', c, '--home', self.home] + (['--apply'] if c != 'doctor' else [])
-        for cmd in [admin('install'), [BIN, 'plugin', 'marketplace', 'add', REPO + '/marketplace'], [BIN, 'plugin', 'add', PID],
-                    admin('trust'), admin('doctor')]:
-            p = subprocess.run(cmd, env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
-            assert p.returncode == 0, (cmd, p.stdout[-800:], p.stderr[-800:])
+        cmd = [REPO + '/codex-ultra', 'install', '--home', self.home, '--codex', BIN, '--no-verify']
+        p = subprocess.run(cmd, env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+        assert p.returncode == 0, (cmd, p.stdout[-800:], p.stderr[-800:])
         os.makedirs(f'{self.home}/{PDATA}', exist_ok=True)
         with open(f'{self.home}/{PDATA}/default', 'w') as f:
             f.write('on')

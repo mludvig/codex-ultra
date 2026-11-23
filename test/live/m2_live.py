@@ -3,8 +3,8 @@
 
 usage: python3 -I test/live/m2_live.py --bin PATH [--bin PATH ...] [--only CASE ...] [--out FILE]
 
-Each binary gets a scratch home set up the way a user sets one up: `cxu_admin install`, the real
-`codex plugin marketplace add` and `plugin add`, then `cxu_admin trust`. A home hooks.json with a matcher-less
+Each binary gets a scratch home set up the way a user sets one up: `./codex-ultra install`, which runs the real
+`codex plugin marketplace add` and `plugin add` and writes the trust rows. A home hooks.json with a matcher-less
 PostToolUse hook stands in for agentmemory and logs every call. Workflow cells load the runtime the installer
 put under XDG_DATA_HOME, with the loader line from FULL.md.
 The mock plays the root and the children (ADR 0017) and follows the hook texts literally: it runs the cancel
@@ -32,7 +32,6 @@ import mock_responses as M  # noqa: E402
 import scratch  # noqa: E402
 
 X = '/tmp/cxu-scratch-m2/live'
-PID = 'codex-ultra@codex-ultra-local'
 FULL = open(os.path.join(REPO, 'marketplace', 'plugins', 'codex-ultra', 'text', 'FULL.md')).read()
 LOADER = next(ln for ln in FULL.splitlines() if ln.startswith('const cxu = await'))
 ROOT, FRAME = 'CXU-M2-ROOT', L.FRAME
@@ -223,13 +222,10 @@ class Env:
         self.mock = Mock(self.base)
         self.home = scratch.make_home(self.base + '/home', mock_port=self.mock.m.port, trusted_dirs=[self.work], managed=False,
                                       hooks=hooks, catalog=scratch.dump_catalog(binary, self.base + '/catalog.json'))
-        admin = lambda c: [sys.executable, '-I', REPO + '/tools/cxu_admin.py', c, '--home', self.home] + (['--apply'] if c != 'doctor' else [])
-        self.setup = {}
-        for k, cmd in [('install', admin('install')), ('marketplace add', [binary, 'plugin', 'marketplace', 'add', REPO + '/marketplace']),
-                       ('plugin add', [binary, 'plugin', 'add', PID]), ('trust', admin('trust')), ('doctor', admin('doctor'))]:
-            p = subprocess.run(cmd, env=dict(os.environ, CODEX_HOME=self.home, XDG_DATA_HOME=self.xdg), stdin=subprocess.DEVNULL,
-                               capture_output=True, text=True, timeout=120)
-            self.setup[k] = p.returncode if p.returncode == 0 else [p.returncode, (p.stdout + p.stderr)[-600:]]
+        p = subprocess.run([REPO + '/codex-ultra', 'install', '--home', self.home, '--codex', binary, '--no-verify'],
+                           env=dict(os.environ, XDG_DATA_HOME=self.xdg), stdin=subprocess.DEVNULL, capture_output=True,
+                           text=True, timeout=300)
+        self.setup = {'install': p.returncode if p.returncode == 0 else [p.returncode, (p.stdout + p.stderr)[-600:]]}
         self.state = L.state_dir(self.home)
         for d in (self.state, scratch.project_dir(self.work)):
             shutil.rmtree(d, ignore_errors=True)

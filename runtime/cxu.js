@@ -674,7 +674,7 @@ async function main(o) {
   const missing = NEEDED.filter((n) => typeof (T && T['collaboration__' + n]) !== 'function');
   if (typeof (T && T.exec_command) !== 'function') missing.push('exec_command');
   if (missing.length) {
-    return JSON.stringify({ status: 'failed', ungated: true, failures: ['codex-ultra cannot run: tools missing in this cell: ' + missing.join(', ') + '. Run cxu_admin.py doctor.'] });
+    return JSON.stringify({ status: 'failed', ungated: true, failures: ['codex-ultra cannot run: tools missing in this cell: ' + missing.join(', ') + '. Run ./codex-ultra doctor in the codex-ultra checkout.'] });
   }
   let r;
   try { r = await run(o); } catch (e) {

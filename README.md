@@ -61,7 +61,7 @@ ls -dt /tmp/codex-ultra-$(id -u)/*/wf_*/ | head -1
 
 You need:
 - codex-cli 0.167.1, 0.167.2, 0.168.0, 0.169.1 or 0.170.0. Other versions are untested, and Codex's code mode is still under development.
-- Python 3.11 or later for `cxu_admin.py`. If your `python3` is older, run it with a newer one, such as `python3.13`.
+- Python 3.11 or later, or [uv](https://docs.astral.sh/uv/). `./codex-ultra` uses the first `python3`, `python3.14` … `python3.11` that is 3.11 or later, and otherwise runs through `uv`.
 - A writable sandbox in the folders where you use it. Codex runs a folder it has no trust entry for read-only, and workflows then stop with a hint; `ultra on` warns about it too. Mark the folder trusted, either at Codex's trust prompt or with `trust_level = "trusted"` under `[projects."<path>"]` in `config.toml`, or choose a writable mode with `/permissions`. Don't use `untrusted`: Codex then asks you before every command.
 
 **Try it on a copy of your Codex home first:**
@@ -74,19 +74,21 @@ mkdir -p "$CODEX_HOME" && cp ~/.codex/config.toml "$CODEX_HOME"/   # plus auth.j
 - Run everything from this shell, `codex` included. The tests also removed the `[mcp_servers]` and `[hooks]` tables from the copy.
 - To install into `~/.codex` itself, open a new shell without these two variables and run the same steps.
 
-**Steps.** Run these from a checkout of this repo:
+**Steps.** Run this from a checkout of this repo, to install and again after each `git pull`:
 
 ```sh
-python3 -I tools/cxu_admin.py install           # shows the change to config.toml
-python3 -I tools/cxu_admin.py install --apply   # backs up config.toml, then applies it
-codex plugin marketplace add "$PWD/marketplace"
-codex plugin add codex-ultra@codex-ultra-local
-python3 -I tools/cxu_admin.py trust --apply     # or, in the TUI (untested): trust all 5 hooks under "Hooks need review"
-python3 -I tools/cxu_admin.py doctor            # read-only check: every line should say ok
-codex exec 'ultra status'                       # one sentence quoting the hook: mode, default for new sessions, latest run
+./codex-ultra install --dry-run   # optional: show what would change
+./codex-ultra install
 ```
 
-**Updating after a `git pull`.** Run `cxu_admin.py install --apply`, which copies the new runtime. Then run `codex plugin add codex-ultra@codex-ultra-local` again: it refreshes the cached copy even when the version is unchanged. Then run `cxu_admin.py trust --apply`, because a changed hook file no longer matches its trust row, and `doctor`.
+Each step checks first and acts only when it is out of date; when all is current, `install` changes nothing. The steps:
+1. copy the runtime;
+2. add the marketplace (or re-point it at this checkout);
+3. `codex plugin add`, when the cached plugin differs from the repo;
+4. add the block to `config.toml`;
+5. trust the plugin's hooks, which a changed hook file needs again.
+
+Before the first write, it backs up `config.toml` to `config.toml.cxu-bak-<time>`. It then runs `doctor`. If anything changed, it also runs one live `codex exec 'ultra status'`, which costs one model request (`--no-verify` skips it), and checks that the hook's banner reached the model. Restart open Codex sessions after a change. `./codex-ultra doctor` repeats the read-only check, and `--codex BIN` picks a codex binary other than the one on `PATH`.
 
 **What `install` changes.** These changes apply to every session in that Codex home, even with the mode off:
 - It copies the runtime to `${XDG_DATA_HOME:-~/.local/share}/codex-ultra/`.
@@ -107,12 +109,14 @@ codex exec 'ultra status'                       # one sentence quoting the hook:
 **Uninstall.** Run it in a shell with the same variables you installed with:
 
 ```sh
-codex plugin remove codex-ultra@codex-ultra-local
-codex plugin marketplace remove codex-ultra-local
-python3 -I tools/cxu_admin.py uninstall --apply   # removes the block and the trust rows, with a backup
-rm -rf "${CODEX_HOME:-$HOME/.codex}/plugins/data/codex-ultra-codex-ultra-local"   # mode state, which plugin remove leaves behind
-rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/codex-ultra" "/tmp/codex-ultra-$(id -u)"
+./codex-ultra uninstall   # --dry-run shows what it would do
 ```
+
+It does the following:
+- removes the block and the trust rows from `config.toml` (with a backup), then the plugin and the marketplace;
+- deletes the plugin's mode state, the runtime, and this home's thread registry under `/tmp/codex-ultra-$UID/`.
+
+Run dirs under `/tmp/codex-ultra-$UID/` are shared by every Codex home, so they stay; finished runs are deleted after 7 days.
 
 ## Claude Code heritage
 

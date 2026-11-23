@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""codex-ultra installer (PLAN §7). Shows what it would change; --apply writes it, with a backup of config.toml.
+"""codex-ultra installer (PLAN §7, ADR 0024). Each step checks first and acts only when it is out of date;
+config.toml is backed up once per run, before the first write (ours or Codex's). Run it through ./codex-ultra.
 
-usage: python3 -I tools/cxu_admin.py {install,trust,doctor,uninstall} [--home CODEX_HOME] [--apply]
+usage: ./codex-ultra {install,doctor,uninstall} [--home CODEX_HOME] [--codex BIN] [--dry-run] [--no-verify]
 
-install    copy the runtime to ${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<version>/ (ADR 0003)
-           and add the managed block to config.toml (ADR 0002, ADR 0020)
-trust      write trust rows for the installed plugin's hooks (the TUI's "t" in the hooks dialog does the same)
+install    copy the runtime to ${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<version>/ (ADR 0003),
+           add the managed block to config.toml (ADR 0002, ADR 0020), add the marketplace and the plugin,
+           and trust the plugin's hooks; then doctor, and if anything changed, a live `codex exec 'ultra status'`
 doctor     read-only check of the runtime, the block, the plugin and its trust
-uninstall  remove the block and the plugin's trust rows
+uninstall  remove the plugin, the marketplace, the block and trust rows, the plugin's state, the runtime, and this
+           home's thread registry (run dirs under /tmp are shared by every home and stay)
 """
 import argparse
 import difflib
@@ -15,7 +17,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 from pathlib import Path
@@ -24,13 +29,15 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'tools'))
 import hookhash  # noqa: E402
 import plughash  # noqa: E402
-from scratch import MANAGED_BLOCK as BLOCK  # noqa: E402
+from scratch import MANAGED_BLOCK as BLOCK, registry_dir  # noqa: E402
 
 MKT, PLUG = 'codex-ultra-local', 'codex-ultra'
 PID = f'{PLUG}@{MKT}'
 OURS = ('code_mode', 'multi_agent_v2')  # the [features.*] tables in BLOCK
 ROW = re.compile(r'^\[hooks\.state\."' + re.escape(PID) + r':[^"]*"\]\s*$')
 BEGIN, END = BLOCK.splitlines()[0], BLOCK.splitlines()[-1]
+TESTED = ('0.167.1', '0.167.2', '0.168.0', '0.169.1', '0.170.0')  # keep in step with README "Install"
+BANNER = 'codex-ultra: mode '  # the start of the hook's `ultra status` banner (cxu_hook.py)
 
 
 def sha(b):
@@ -109,7 +116,7 @@ def expect_rows(home):
     vers = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
     if len(vers) != 1:
         raise SystemExit(f'expected one installed version of {PID} under {root}, found {[v.name for v in vers]}; '
-                         f'run `codex plugin marketplace add {REPO}/marketplace` and `codex plugin add {PID}`')
+                         'run ./codex-ultra install')
     ch = plughash.content_hash(str(vers[0]))
     events = json.loads((vers[0] / 'hooks' / 'hooks.json').read_text())['hooks']
     return [(k, d, ch) for k, d in hookhash.compute(events, f'{PID}:hooks/hooks.json')], vers[0]
@@ -141,9 +148,9 @@ def runtime_actions():
     cur = root / 'current'
     acts = []
     if not dst.is_file() or dst.read_bytes() != src:
-        acts.append(f"runtime: {'replace' if dst.exists() else 'install'} {dst} ({sha(src)})")
+        acts.append(f"{'replace' if dst.exists() else 'install'} {dst} ({sha(src)})")
     if not cur.is_symlink() or os.readlink(cur) != ver:
-        acts.append(f'runtime: point {cur} -> {ver}')
+        acts.append(f'point {cur} -> {ver}')
     return acts, src, ver, root
 
 
@@ -188,7 +195,7 @@ def doctor(home, txt):
     if inst.is_file() and man.is_file():
         b = inst.read_bytes()
         checks.append(('runtime matches its manifest', json.loads(man.read_text())['sha256']['cxu.js'] == sha(b), str(man)))
-        checks.append(('runtime matches the repo', b == src, 're-run install' if b != src else ver))
+        checks.append(('runtime matches the repo', b == src, 'run ./codex-ultra install' if b != src else ver))
     checks.append(('managed block present', BLOCK in txt, 'config.toml'))
     cfg = tomllib.loads(txt)
     checks.append(('plugin enabled', cfg.get('plugins', {}).get(PID, {}).get('enabled') is True, f'[plugins."{PID}"]'))
@@ -198,11 +205,11 @@ def doctor(home, txt):
         checks.append(('plugin installed', False, str(e)))
     else:
         same = plughash.content_hash(str(cache)) == plughash.content_hash(str(REPO / 'marketplace' / 'plugins' / PLUG))
-        checks.append(('plugin cache matches the repo', same, str(cache) if same else f'`codex plugin add {PID}` again'))
+        checks.append(('plugin cache matches the repo', same, str(cache) if same else 'run ./codex-ultra install'))
         st = cfg.get('hooks', {}).get('state', {})
         bad = [k.rsplit(':', 3)[1] for k, d, c in rows
                if st.get(k, {}).get('trusted_hash') != d or st.get(k, {}).get('trusted_content_hash') != c]
-        checks.append(('plugin hooks trusted', not bad, f'untrusted or stale: {bad}; run trust' if bad else f'{len(rows)} hooks'))
+        checks.append(('plugin hooks trusted', not bad, f'untrusted or stale: {bad}; run ./codex-ultra install' if bad else f'{len(rows)} hooks'))
     for name, ok, note in checks:
         print(f"{'ok  ' if ok else 'FAIL'}  {name}: {note}")
     return 0 if all(ok for _, ok, _ in checks) else 1
@@ -216,52 +223,155 @@ def write_atomic(p, b):
     os.replace(tmp, p)
 
 
+class Steps:
+    """Prints one line per step: `ok` when it is up to date, else what it does (or would do, with --dry-run)."""
+
+    def __init__(self, a, home, cfg):
+        self.a, self.home, self.cfg, self.changed, self.saved = a, home, cfg, False, False
+        self.env = dict(os.environ, CODEX_HOME=str(home))
+
+    def backup(self):
+        """Once per run, before the first write to config.toml, ours or Codex's (Codex keeps no backup)."""
+        if self.saved or not self.cfg.exists():
+            return
+        bak = self.cfg.with_name(f'config.toml.cxu-bak-{int(time.time())}')
+        n = 0
+        while bak.exists():
+            n += 1
+            bak = self.cfg.with_name(f'config.toml.cxu-bak-{int(time.time())}-{n}')
+        bak.write_bytes(self.cfg.read_bytes())
+        self.saved = True
+        print(f'      backup {bak}')
+
+    def write(self, new):
+        self.backup()
+        self.home.mkdir(parents=True, exist_ok=True)
+        write_atomic(self.cfg, new.encode())
+
+    def txt(self):
+        return self.cfg.read_text() if self.cfg.exists() else ''
+
+    def step(self, name, todo, do):
+        if not todo:
+            print(f'ok    {name}')
+            return
+        print(f"{'would' if self.a.dry_run else 'do   '} {name}: {todo.rstrip()}")
+        if not self.a.dry_run:
+            do()
+            self.changed = True
+
+    def edit(self, name, new):
+        txt = self.txt()
+        diff = ''.join(difflib.unified_diff(txt.splitlines(True), new.splitlines(True), str(self.cfg),
+                                            str(self.cfg) + ' (new)', n=2))
+        self.step(name, diff and 'edit config.toml\n' + diff, lambda: self.write(new))
+
+    def codex(self, name, todo, *args):
+        def do():
+            self.backup()
+            p = subprocess.run([self.a.codex, *args], env=self.env, stdin=subprocess.DEVNULL, capture_output=True,
+                               text=True, timeout=300)
+            if p.returncode:
+                raise SystemExit(f'`codex {" ".join(args)}` failed ({p.returncode}):\n{p.stdout}{p.stderr}')
+        self.step(name, todo and f'codex {" ".join(args)}', do)
+
+
+def codex_version(a):
+    try:
+        out = subprocess.run([a.codex, '--version'], capture_output=True, text=True, timeout=60).stdout
+    except FileNotFoundError:
+        raise SystemExit(f'{a.codex} not found; install the Codex CLI or pass --codex')
+    v = out.split()[-1] if out.split() else '?'
+    print(f'ok    codex {v}' if v in TESTED else f"warn  codex {v} is untested (tested: {', '.join(TESTED)})")
+
+
+def install(a, home, cfg):
+    S = Steps(a, home, cfg)
+    codex_version(a)
+    plan_install(home, S.txt())  # refuse a clash before changing anything
+    acts, src, ver, root = runtime_actions()
+    S.step('runtime', '\n'.join(acts), lambda: install_runtime(src, ver, root))
+    want = str(REPO / 'marketplace')
+    have = tomllib.loads(S.txt()).get('marketplaces', {}).get(MKT, {}).get('source')
+    if have not in (None, want):
+        if BLOCK in S.txt():  # the block's end comment would go with the marketplace table; the block step re-adds it
+            S.edit('config block (out while the marketplace moves)', remove_block(S.txt()))
+        S.codex(f'marketplace (was {have})', True, 'plugin', 'marketplace', 'remove', MKT)
+    S.codex('marketplace', have != want, 'plugin', 'marketplace', 'add', want)
+    try:
+        _, cache = expect_rows(home)
+        fresh = plughash.content_hash(str(cache)) == plughash.content_hash(str(REPO / 'marketplace' / 'plugins' / PLUG))
+    except SystemExit:
+        fresh = False
+    enabled = tomllib.loads(S.txt()).get('plugins', {}).get(PID, {}).get('enabled') is True
+    S.codex('plugin', not (fresh and enabled), 'plugin', 'add', PID)
+    # after Codex's own tables exist: a block at the end of the file would take in the tables Codex adds later
+    S.edit('config block', plan_install(home, S.txt()))
+    if a.dry_run and not (fresh and enabled):
+        print('would hook trust: once the plugin is added')
+    else:
+        S.edit('hook trust', plan_trust(home, S.txt()))
+    if a.dry_run:
+        return 0
+    if doctor(home, S.txt()):
+        return 1
+    if not S.changed:
+        return 0
+    print('      restart running Codex sessions to pick up the change')
+    return 0 if a.no_verify else verify(a, home)
+
+
+def verify(a, home):
+    """One real `codex exec 'ultra status'` (one model request): the hook's banner must reach the model."""
+    with tempfile.TemporaryDirectory(prefix='cxu-verify-') as d:
+        env = dict(os.environ, CODEX_HOME=str(home), CODEX_ROLLOUT_TRACE_ROOT=d + '/trace')
+        cmd = [a.codex, 'exec', '--skip-git-repo-check', '--ephemeral', '--json',
+               '-c', 'suppress_unstable_features_warning=true', 'ultra status']
+        print('      live check: codex exec \'ultra status\' ...', flush=True)
+        try:
+            p = subprocess.run(cmd, cwd=d, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            print('FAIL  live check: codex exec timed out after 300 s')
+            return 1
+        hit = any(BANNER in f.read_text(errors='replace') for f in Path(d, 'trace').rglob('*.json'))
+        said = [e['item']['text'] for e in map(json.loads, filter(str.strip, p.stdout.splitlines()))
+                if e.get('type') == 'item.completed' and e['item'].get('type') == 'agent_message']
+    reply = said[-1] if said else (p.stderr.strip().splitlines() or ['no reply'])[-1]
+    what = 'the hook answered' if hit else 'the hook banner never reached the model'
+    print(f"{'ok  ' if hit else 'FAIL'}  live check: {what}; codex said: {reply[:200]}")
+    return 0 if hit else 1
+
+
+def uninstall(a, home, cfg):
+    S = Steps(a, home, cfg)
+    c = tomllib.loads(S.txt())
+    # ours first: Codex counts the block's end comment as part of the table after it, and drops it with that table
+    S.edit('config block and trust rows', plan_uninstall(S.txt()))
+    cached = (home / 'plugins' / 'cache' / MKT / PLUG).exists()
+    S.codex('plugin', PID in c.get('plugins', {}) or cached, 'plugin', 'remove', PID)
+    S.codex('marketplace', MKT in c.get('marketplaces', {}), 'plugin', 'marketplace', 'remove', MKT)
+    for d in (home / 'plugins' / 'cache' / MKT, home / 'plugins' / 'data' / f'{PLUG}-{MKT}', runtime_root().parent,
+              Path(registry_dir(home))):
+        S.step(f'remove {d}', d.exists() and f'rm -rf {d}', lambda d=d: shutil.rmtree(d))
+    print(f'      kept run dirs under /tmp/codex-ultra-{os.getuid()}/: every CODEX_HOME shares them, '
+          'and finished runs go after 7 days')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('cmd', choices=('install', 'trust', 'doctor', 'uninstall'))
+    ap.add_argument('cmd', choices=('install', 'doctor', 'uninstall'))
     ap.add_argument('--home', default=os.environ.get('CODEX_HOME') or os.path.expanduser('~/.codex'))
-    ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--codex', default='codex', help='the codex binary (default: codex on PATH)')
+    ap.add_argument('--dry-run', action='store_true', help='show what would change and change nothing')
+    ap.add_argument('--no-verify', action='store_true', help="skip install's live `codex exec 'ultra status'`")
     a = ap.parse_args()
     home = Path(os.path.realpath(a.home))
     cfg = home / 'config.toml'
-    txt = cfg.read_text() if cfg.exists() else ''
     print(f'CODEX_HOME {home}')
     if a.cmd == 'doctor':
-        return doctor(home, txt)
-    acts = []
-    if a.cmd == 'install':
-        new = plan_install(home, txt)
-        acts, src, ver, root = runtime_actions()
-    elif a.cmd == 'trust':
-        new = plan_trust(home, txt)
-    else:
-        new = plan_uninstall(txt)
-    diff = ''.join(difflib.unified_diff(txt.splitlines(True), new.splitlines(True), str(cfg), str(cfg) + ' (new)', n=2))
-    print(diff + '\n'.join(acts) if diff or acts else 'nothing to change')
-    if not a.apply:
-        if diff or acts:
-            print('(dry run: add --apply to write this)')
-        return 0
-    if diff:
-        if cfg.exists():
-            bak = cfg.with_name(f'config.toml.cxu-bak-{int(time.time())}')
-            n = 0
-            while bak.exists():
-                n += 1
-                bak = cfg.with_name(f'config.toml.cxu-bak-{int(time.time())}-{n}')
-            bak.write_bytes(cfg.read_bytes())
-            print(f'backup {bak}')
-        home.mkdir(parents=True, exist_ok=True)
-        write_atomic(cfg, new.encode())
-    if acts:
-        install_runtime(src, ver, root)
-    if a.cmd == 'install':
-        print(f'next: `codex plugin marketplace add {REPO}/marketplace`, `codex plugin add {PID}`, then trust its hooks '
-              f'(press t in the TUI hooks dialog, or run trust --apply)')
-    if a.cmd == 'uninstall':
-        print(f'also: `codex plugin remove {PID}`, `codex plugin marketplace remove {MKT}`, and '
-              f'`rm -rf {runtime_root().parent} /tmp/codex-ultra-{os.getuid()}`')
-    return 0
+        return doctor(home, cfg.read_text() if cfg.exists() else '')
+    return (install if a.cmd == 'install' else uninstall)(a, home, cfg)
 
 
 if __name__ == '__main__':
