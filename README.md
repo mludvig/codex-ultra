@@ -74,7 +74,7 @@ usability      1/1/0       0/1/0      0/0/0      -
 ## Install
 
 You need:
-- codex-cli 0.167.1, 0.167.2, 0.168.0, 0.169.1 or 0.170.0. Other versions are untested, and Codex's code mode is still under development.
+- codex-cli 0.170.0 or older; it was tested from 0.167.1. Newer versions get an `untested` warning, and Codex's code mode is still under development.
 - Python 3.11 or later, or [uv](https://docs.astral.sh/uv/). `./codex-ultra` uses the first `python3`, `python3.14` … `python3.11` that is 3.11 or later, and otherwise runs through `uv`.
 - A writable sandbox in the folders where you use it. Codex runs a folder it has no trust entry for read-only, and workflows then stop with a hint; `ultra on` warns about it too. Mark the folder trusted, either at Codex's trust prompt or with `trust_level = "trusted"` under `[projects."<path>"]` in `config.toml`, or choose a writable mode with `/permissions`. Don't use `untrusted`: Codex then asks you before every command.
 

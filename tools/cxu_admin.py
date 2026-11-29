@@ -36,7 +36,7 @@ PID = f'{PLUG}@{MKT}'
 OURS = ('code_mode', 'multi_agent_v2')  # the [features.*] tables in BLOCK
 ROW = re.compile(r'^\[hooks\.state\."' + re.escape(PID) + r':[^"]*"\]\s*$')
 BEGIN, END = BLOCK.splitlines()[0], BLOCK.splitlines()[-1]
-TESTED = ('0.167.1', '0.167.2', '0.168.0', '0.169.1', '0.170.0')  # keep in step with README "Install"
+TESTED_UP_TO = '0.170.0'  # keep in step with README "Install"
 BANNER = 'codex-ultra: mode '  # the start of the hook's `ultra status` banner (cxu_hook.py)
 
 
@@ -282,7 +282,8 @@ def codex_version(a):
     except FileNotFoundError:
         raise SystemExit(f'{a.codex} not found; install the Codex CLI or pass --codex')
     v = out.split()[-1] if out.split() else '?'
-    print(f'ok    codex {v}' if v in TESTED else f"warn  codex {v} is untested (tested: {', '.join(TESTED)})")
+    ok = all(n.isdigit() for n in v.split('.')) and [*map(int, v.split('.'))] <= [*map(int, TESTED_UP_TO.split('.'))]
+    print(f'ok    codex {v}' if ok else f'warn  codex {v} is untested (tested up to {TESTED_UP_TO})')
 
 
 def install(a, home, cfg):
@@ -323,19 +324,25 @@ def install(a, home, cfg):
 
 def verify(a, home):
     """One real `codex exec 'ultra status'` (one model request): the hook's banner must reach the model."""
+    # ADR 0026: read the run's rollout, not a rollout trace (0.172.0 zstd-compresses trace payloads); the
+    # databases go to the temp dir and the rollout is deleted, so the check leaves no thread behind
     with tempfile.TemporaryDirectory(prefix='cxu-verify-') as d:
-        env = dict(os.environ, CODEX_HOME=str(home), CODEX_ROLLOUT_TRACE_ROOT=d + '/trace')
-        cmd = [a.codex, 'exec', '--skip-git-repo-check', '--ephemeral', '--json',
-               '-c', 'suppress_unstable_features_warning=true', 'ultra status']
+        cmd = [a.codex, 'exec', '--skip-git-repo-check', '--json', '-c', 'suppress_unstable_features_warning=true',
+               '-c', f'sqlite_home={json.dumps(d)}', 'ultra status']
         print('      live check: codex exec \'ultra status\' ...', flush=True)
         try:
-            p = subprocess.run(cmd, cwd=d, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+            p = subprocess.run(cmd, cwd=d, env=dict(os.environ, CODEX_HOME=str(home)), stdin=subprocess.DEVNULL,
+                               capture_output=True, text=True, timeout=300)
         except subprocess.TimeoutExpired:
             print('FAIL  live check: codex exec timed out after 300 s')
             return 1
-        hit = any(BANNER in f.read_text(errors='replace') for f in Path(d, 'trace').rglob('*.json'))
-        said = [e['item']['text'] for e in map(json.loads, filter(str.strip, p.stdout.splitlines()))
-                if e.get('type') == 'item.completed' and e['item'].get('type') == 'agent_message']
+    events = [json.loads(ln) for ln in p.stdout.splitlines() if ln.strip().startswith('{')]
+    tid = next((e['thread_id'] for e in events if e.get('type') == 'thread.started'), None)
+    hit = False
+    for f in (home / 'sessions').rglob(f'rollout-*-{tid}.jsonl') if tid else ():
+        hit = hit or BANNER in f.read_text(errors='replace')
+        f.unlink()
+    said = [e['item']['text'] for e in events if e.get('type') == 'item.completed' and e['item'].get('type') == 'agent_message']
     reply = said[-1] if said else (p.stderr.strip().splitlines() or ['no reply'])[-1]
     what = 'the hook answered' if hit else 'the hook banner never reached the model'
     print(f"{'ok  ' if hit else 'FAIL'}  live check: {what}; codex said: {reply[:200]}")

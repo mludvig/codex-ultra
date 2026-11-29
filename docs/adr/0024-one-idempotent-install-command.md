@@ -11,12 +11,12 @@
 - `./codex-ultra` is a `sh` launcher. It runs `tools/cxu_admin.py` with the first `python3`/`python3.1x` that is 3.11 or later, and otherwise through `uv run`. Shell and Python stay in separate files.
 - `install`, `uninstall` and `doctor` are the only commands. Each step checks first and acts only when it is out of date, so a second `install` changes nothing. Changes apply by default; `--dry-run` shows them instead.
 - `install` order: runtime, marketplace (re-pointed at this checkout if needed), `plugin add` when the cache differs from the repo, then our block, then trust rows. `uninstall` removes our block and rows before Codex removes its tables. `config.toml` is backed up once per run, before the first write, whether ours or Codex's.
-- After any change, `install` runs `doctor` and one `codex exec --ephemeral 'ultra status'` with a rollout trace. It passes only if the hook's banner is in the model request.
+- After any change, `install` runs `doctor` and one `codex exec --ephemeral 'ultra status'` with a rollout trace. It passes only if the hook's banner is in the model request. (Since ADR 0026 the check reads the run's rollout instead of a trace.)
 - `uninstall` deletes only this home's registry under `/tmp/codex-ultra-$UID/`. The run dirs are shared by every home.
 
 ## Consequences
 - The live check costs one model request per changed install; `--no-verify` skips it, as the tests do.
-- An untested codex version only gets a warning.
+- An untested codex version only gets a warning. Since 2026-12-01 a version counts as tested up to the newest tested one, so older versions pass too.
 - A changed managed block still makes `install` refuse; it has not changed since M0.
 - After a full uninstall, `config.toml` parses the same as before. A trailing blank line can be lost when Codex's tables were appended right after it.
 
