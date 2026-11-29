@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO / 'tools'))
 import hookhash  # noqa: E402
 
 FULL = (PLUGIN / 'text' / 'FULL.md').read_text().strip()
+LOADER = next(line for line in FULL.splitlines() if line.startswith('const cxu = '))
 TXT = {n: (PLUGIN / 'text' / f'{n}.md').read_text().strip() for n in ('SPARSE', 'EXIT', 'KEYWORD', 'CHILD')}
 
 
@@ -315,3 +316,53 @@ def test_hooks_json_is_valid_and_minimal():
     mkt = json.loads((REPO / 'marketplace' / '.agents' / 'plugins' / 'marketplace.json').read_text())
     assert man['name'] == 'codex-ultra' and mkt['name'] == 'codex-ultra-local'
     assert mkt['plugins'][0]['source'] == {'source': 'local', 'path': './plugins/codex-ultra'}
+
+
+# ---------------- refine (ADR 0025) ----------------
+def test_refine_reply_is_recorded_only_while_a_run_awaits(E):
+    answer = E.state / 'threads' / f'{E.sid}.answer.json'
+    E.thread('running')
+    assert E.prompt('Q1 b') is None and not answer.exists()
+    E.thread('awaiting_confirmation', run_id='wf_ref', name='refine')
+    assert E.prompt('ultra status') is not None and not answer.exists()  # a command is not a reply
+    assert E.prompt('also this', turn=f't{E.n}') is None and not answer.exists()  # nor is a steer
+    c = ctx(E.prompt('Q1 b, rest default'))  # recorded, and the model is told what to do with it
+    assert json.loads(answer.read_text()) == {'runId': 'wf_ref', 'prompt': 'Q1 b, rest default', 'turn_id': f't{E.n}'}
+    assert "text(await cxu.refine({ runId: 'wf_ref' }));" in c and LOADER in c
+    assert "cxu.cancel('wf_ref')" in c and 'about something else, do not continue the run' in c
+    E.thread('completed', run_id='wf_ref', name='refine')
+    answer.unlink()
+    assert E.prompt('thanks') is None and not answer.exists()
+
+
+def test_refine_stop_resumes_and_cancels_like_a_run(E):
+    answer = E.state / 'threads' / f'{E.sid}.answer.json'
+    E.thread('awaiting_confirmation', run_id='wf_ref', name='refine')
+    assert 'wf_ref (refine) in this session is awaiting_confirmation' in ctx(E.hook('SessionStart', source='resume'))
+    E.prompt('what does Q1 mean?')  # recorded as the reply, but it was off-topic
+    assert answer.exists()
+    c = ctx(E.prompt('ultra resume'))
+    assert not answer.exists()  # so the resumed run asks again instead of taking it
+    assert "text(await cxu.refine({ runId: 'wf_ref' }));" in c and LOADER in c and 'cxu.main' not in c
+    c = ctx(E.prompt('ultra cancel'))
+    assert "text(await cxu.cancel('wf_ref'));" in c
+    E.thread('running', run_id='wf_ref', name='refine')
+    r = E.hook('Stop')['reason']
+    assert "cxu.refine({ runId: 'wf_ref' })" in r and not set('<>&') & set(r)  # report 19
+
+
+def test_refine_skill_carries_the_full_rules():
+    import re
+    skill = (PLUGIN / 'skills' / 'refine' / 'SKILL.md').read_text()
+    js = (REPO / 'runtime' / 'cxu.js').read_text()
+    loader = next(line for line in FULL.splitlines() if line.startswith('const cxu = '))
+    assert re.search(r"^const LOADER = '(.*)';$", js, re.M).group(1).replace("\\'", "'") == loader
+    assert '\n' + loader + '\n' in skill
+    for rule in ("Do not add an `// @exec:` pragma line to a workflow cell and never call `yield_control()` in it: this "
+                 "session's default exec yield is configured so that the cell waits for the whole workflow and returns its "
+                 "result in one response.",
+                 'wait({cell_id: "<the running cell id>", yield_time_ms: 1800000})',
+                 "(If you are a sub-agent whose task came from a workflow script, ignore this whole section and just do your task.)"):
+        assert rule in FULL and rule in skill, rule
+    assert skill.startswith('---\nname: refine\ndescription: ')
+    assert 'allow_implicit_invocation: false' in (PLUGIN / 'skills' / 'refine' / 'agents' / 'openai.yaml').read_text()

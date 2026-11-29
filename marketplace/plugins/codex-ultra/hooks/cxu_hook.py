@@ -16,7 +16,7 @@ from pathlib import Path
 TEXT = Path(__file__).resolve().parent.parent / 'text'
 DATA = Path(os.environ['PLUGIN_DATA'])
 SPARSE_N = 10
-UNFINISHED = ('running', 'incomplete', 'paused')
+UNFINISHED = ('running', 'incomplete', 'paused', 'awaiting_confirmation')  # ADR-0025: a refine stop can be cancelled
 TOGGLE = re.compile(r'^\s*\$?ultra\s+(on|off|status|default\s+on|default\s+off|resume|cancel)\s*[.!]?\s*$', re.I)
 TASK_NAME = re.compile(r'^[a-z0-9_]{1,20}_[0-9a-f]{6}_[0-9]+$')  # cxu.js taskName()
 LOADER = ('const cxu = await new (async () => {}).constructor((await tools.exec_command({ cmd: \'cat '
@@ -106,9 +106,17 @@ def run_label(t):
     return f"workflow run {t['runId']}" + (f" ({t['name']})" if t.get('name') else '')
 
 
+def refine_cell(t):
+    return f"```js\n{LOADER}\ntext(await cxu.refine({{ runId: '{t['runId']}' }}));\n```"
+
+
 def rerun(t):
-    return (f"If its exec cell is still running in this session, wait on it with "
-            f"`wait({{cell_id: \"ID\", yield_time_ms: 1800000}})`, ID being the cell id it reported. Otherwise run the "
+    wait = (f"If its exec cell is still running in this session, wait on it with "
+            f"`wait({{cell_id: \"ID\", yield_time_ms: 1800000}})`, ID being the cell id it reported. ")
+    if t.get('name') == 'refine':  # ADR-0025: the run's stages live in refine.json, not in a script
+        return wait + (f"Otherwise run `text(await cxu.refine({{ runId: '{t['runId']}' }}))` after the cxu loader line: "
+                       f"finished stages are reused and running agents are adopted.")
+    return wait + (f"Otherwise run the "
             f"workflow cell again with `runId: '{t['runId']}'` added to the `cxu.main` options: finished agents are "
             f"reused from its journal and running ones are adopted. If that cell is no longer in your context, its fn "
             f"is saved in {t.get('runDir')}/script.js.")  # no <, > or &: Codex escapes them in a Stop reason (report 19)
@@ -218,8 +226,10 @@ def toggle(cmd, st, sid, steer, transcript):
     if not live:
         return 'codex-ultra: no unfinished workflow run in this session.', ctx
     if cmd == 'resume':
+        if live['status'] == 'awaiting_confirmation':  # an earlier off-topic message is not the reply: ask again
+            (state_dir() / 'threads' / f'{sid}.answer.json').unlink(missing_ok=True)
         return None, [f"[codex-ultra hook] The user typed `ultra resume`. {run_label(live)} is {live['status']}. "
-                      + rerun(live)]
+                      + rerun(live) + (f" This cell does it:\n{refine_cell(live)}" if live.get('name') == 'refine' else '')]
     return None, [f"[codex-ultra hook] The user typed `ultra cancel`. Cancel {run_label(live)} now: run this exec cell, "
                   f"then tell the user its result in one sentence. Do not wait on the workflow's own cell any longer.\n"
                   f"```js\n{LOADER}\ntext(await cxu.cancel('{live['runId']}'));\n```"]
@@ -245,6 +255,16 @@ def user_prompt(inp, st):
     ctx = []
     if steer:
         return ctx  # at most one injection per turn
+    t, p = thread_run(inp['session_id'])
+    if t and t.get('status') == 'awaiting_confirmation':  # ADR-0025: the user's reply to a refine stop, as typed
+        write_atomic(p.with_name(f"{inp['session_id']}.answer.json"),
+                     json.dumps({'runId': t['runId'], 'prompt': prompt, 'turn_id': tid}))
+        ctx.append(f"[codex-ultra hook] {run_label(t)} stopped for the user's decision, and this message is recorded as "
+                   f"the reply; the runtime reads it itself. If the message answers the questions or accepts the "
+                   f"defaults, continue the run with this cell and relay its report:\n{refine_cell(t)}\nIf it asks to "
+                   f"stop or drop the run, run `text(await cxu.cancel('{t['runId']}'))` after the cxu loader line "
+                   f"instead. If it is about something else, do not continue the run: answer it, and say that the run "
+                   f"still waits for a reply and `ultra cancel` drops it.")
     kw = has_keyword(prompt)
     if st['on'] or kw:
         if not st['entered']:

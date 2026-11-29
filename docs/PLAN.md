@@ -34,7 +34,7 @@ nothing is forked, vendored or executed.
 | D3 | One canonical, versioned `cxu.js`, installed outside the hashed plugin dir | [0003](adr/0003-canonical-runtime-outside-plugin.md) |
 | D4 | Durability by re-execution: result files, deterministic names, adopt order file → running → completed → followup → spawn | [0004](adr/0004-durability-by-re-execution.md) |
 | D5 | Lost lanes after a restart: follow-up first, re-spawn as fallback | [0005](adr/0005-followup-first-lane-recovery.md) |
-| D6 | Standing mode from plugin hooks carrying the report-16 v2 text. No skill | [0006](adr/0006-standing-mode-via-plugin-hooks.md) |
+| D6 | Standing mode from plugin hooks carrying the report-16 v2 text. No skill for the mode (an explicit refine skill since D17) | [0006](adr/0006-standing-mode-via-plugin-hooks.md) |
 | D7 | One PreToolUse spawn handler: lever B, plus the root-spawn rule while the mode is on | [0007](adr/0007-spawn-control-in-pretooluse.md) |
 | D8 | anyOf claims audited at SubagentStop against the child rollout. Flow fails open, grade fails closed | [0008](adr/0008-audited-evidence-claims.md) |
 | D9 | Runtime-appended gate: scout → fn → verifiers given claim text only → critic loop. Skipping it stamps UNGATED | [0009](adr/0009-runtime-appended-gate.md) |
@@ -45,6 +45,7 @@ nothing is forked, vendored or executed.
 | D14 | Opt-in until a pre-registered eval with an ablation shows a gain | [0014](adr/0014-opt-in-until-eval.md) |
 | D15 | Doctor and surface check per Codex version; the runtime self-checks | [0015](adr/0015-doctor-and-surface-check.md) |
 | D16 | ~~Worker escalation guard~~ **rejected** by the user (2026-11-14): worker escalations use Codex's normal approval flow | [0016](adr/0016-worker-escalation-guard.md) |
+| D17 | `$codex-ultra:refine`: an explicit skill for a fixed plan → lens critique → implement → 3-round review loop in the runtime; stops only for the user's decisions, taken from the hook | [0025](adr/0025-refine-skill.md) |
 
 **Code convention:** wherever a decision lands at a specific place in the code, that place carries a
 one-line pointer to its ADR. Examples: `// ADR-0004: adopt order; do not reorder` above `reconcile()`
@@ -76,7 +77,7 @@ runtime ${XDG_DATA_HOME:-~/.local/share}/codex-ultra/runtime/<ver>/cxu.js + curr
 
 | Component | Size | Evidence |
 |---|---|---|
-| `runtime/cxu.js`: engine (§3.1), grown from `runtime-adopt.js` (adopt suite 5/5) and `runtime.js` (unit 20/20) | ≤900 LOC | loader/API [verified-experiment 10, 16]; adopt [verified-experiment 15 P2]; Gate [inferred] |
+| `runtime/cxu.js`: engine (§3.1), grown from `runtime-adopt.js` (adopt suite 5/5) and `runtime.js` (unit 20/20); `refine()` since ADR 0025 | ≤1100 LOC (ADR 0025; was ≤900) | loader/API [verified-experiment 10, 16]; adopt [verified-experiment 15 P2]; Gate [inferred] |
 | `marketplace/plugins/codex-ultra/hooks/cxu_hook.py`: 6 events (§3.2), grown from report 16's hook | ≤500 LOC | SessionStart/UPS/SubagentStart [verified-experiment 12, 16, 19]; lever B [verified-experiment 15, 19]; audit [verified-experiment C E2 n=1; record type corrected by the plan critique]; Stop guard mechanics [verified-experiment 19, mock] |
 | `marketplace/plugins/codex-ultra/text/{FULL,SPARSE,EXIT,KEYWORD,CHILD}.md` | FULL ≈5 KB | v2 [verified-experiment 16]; edits [inferred] |
 | `tools/cxu_admin.py` `install/trust/doctor/uninstall`: reuses report 12's `hookhash.py`/`plughash.py` | ≤400 LOC | hashes 13/13 [verified-experiment 12]; the `hooks.json` path re-validated on 0.168.0 exec with an untrusted negative control (plan critique); plugin path valid on 0.167.1, 0.167.2 and 0.168.0 [verified-experiment 19] |

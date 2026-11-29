@@ -5,6 +5,7 @@ usage: python3 -m pytest test/contract
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -128,7 +129,7 @@ def test_stale_plugin_is_re_added_and_re_trusted(H):
     out = H.cli('install')
     assert 'do    plugin: codex plugin add' in out and 'ok    hook trust' in out and 'ok    config block' in out
     assert 'FAIL' not in out and len(H.ours()) == 5
-    H.cfg.write_text(H.cfg.read_text().replace('trusted_content_hash = "sha256:0', 'trusted_content_hash = "sha256:f'))
+    H.cfg.write_text(re.sub(r'(trusted_content_hash = "sha256:)[0-9a-f]', r'\g<1>x', H.cfg.read_text()))
     out = H.cli('install')
     assert 'ok    plugin\n' in out and 'do    hook trust' in out and 'FAIL' not in out and len(H.ours()) == 5
 

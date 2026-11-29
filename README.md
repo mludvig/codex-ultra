@@ -55,7 +55,21 @@ Each `codex exec` call is a new session. There, use `ultra default on` or the `u
 ls -dt /tmp/codex-ultra-$(id -u)/*/wf_*/ | head -1
 ```
 
-**Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. If your instructions ask for a plan check, Codex confirms the plan with you before the workflow starts, and writes the implement agents' tasks itself. Sub-agents don't ask you. One that can do none of its step answers `BLOCKED:`, and the run is then `degraded` (ADR 0022). Sub-agents can't write `.git`, so Codex makes any commits itself. A runtime-enforced plan → confirm → implement flow is planned.
+**Edits:** a workflow can change files, because sub-agents run under your normal sandbox and approval settings. Codex is told to give each agent its own files and to finish with a test run. If your instructions ask for a plan check, Codex confirms the plan with you before the workflow starts, and writes the implement agents' tasks itself. Sub-agents don't ask you. One that can do none of its step answers `BLOCKED:`, and the run is then `degraded` (ADR 0022). Sub-agents can't write `.git`, so Codex makes any commits itself. For a runtime-enforced plan → critique → implement → review loop, use refine (below).
+
+**Refine:** `$codex-ultra:refine <task>` runs a fixed loop for a task that deserves it (ADR 0025). It works with the mode on or off, and only when you name it.
+1. Codex names the lenses it will use and starts. The defaults are security, usability, operations, architecture, documentation and tests. Add or drop lenses in your message, e.g. `lenses: +webdesign -documentation`, up to 8.
+2. A planner writes the plan, one critic per lens attacks it, and a reviser takes or rejects each finding.
+3. Workers implement the plan. Every lens then reviews the diff, for at most 3 rounds, with fixes after rounds 1 and 2.
+4. The run stops only for a choice that is yours: an open design preference, a must-fix the reviser rejected, or a finding that needs your call. It asks numbered questions with a default, and your next message answers them ("Q1 b, rest default"); `ultra cancel` drops the run.
+5. The report starts with any questions, then a table of findings per lens and round, what is still open, paths to check first, the decisions, what the critique changed, what was overruled or left as is, and the test run. It is saved as `refine.txt` in the run folder, never in your project. Nothing is committed.
+
+```
+lens           plan f/a/r  R1 n/c/o   R2 n/c/o   R3 n/c/o
+security       2/2/0       1/2/1      0/1/0      -
+usability      1/1/0       0/1/0      0/0/0      -
+(f found, a adopted, r rejected; n new, c closed, o open after the round; -- critic gave no result; - not run)
+```
 
 ## Install
 

@@ -1,0 +1,3 @@
+# ADR-0025: refine runs only when the user names it ($codex-ultra:refine); it is kept out of implicit skill matching
+policy:
+  allow_implicit_invocation: false
